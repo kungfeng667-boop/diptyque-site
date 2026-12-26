@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diptyque｜把香氛化為藝術與旅行記憶的沙龍奇蹟</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Noto Serif TC, Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F4',
+            parchment: '#F2EFE9',
+            ink: '#141414',
+            charcoal: '#4A4844',
+            hairline: '#D8D3C8',
+            brass: '#9C8253',
+            forest: '#2C3E35',
+            terracotta: '#8B4A39',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', '"Noto Serif TC"', 'serif'],
+            serif: ['"Noto Serif TC"', '"Cormorant Garamond"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-paper: #FAF8F4;
+      --bg-parchment: #F2EFE9;
+      --ink: #141414;
+      --charcoal: #4A4844;
+      --hairline: #D8D3C8;
+      --brass: #9C8253;
+      --forest: #2C3E35;
+      --terracotta: #8B4A39;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle paper grain overlay */
+    .paper-texture {
+      background-image: radial-gradient(rgba(20, 20, 20, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Diptyque Signature Oval Badge */
+    .oval-badge {
+      border-radius: 9999px;
+      border: 1px solid var(--ink);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EFE9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5BEB0;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9C8253;
+    }
+
+    /* 3D Flip Card for Diptyque Oval Label */
+    .flip-scene {
+      perspective: 1200px;
+    }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Leaflet Custom Monochrome Styling */
+    .leaflet-container {
+      background: #EFECE6;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    .leaflet-popup-content-wrapper {
+      background: #FAF8F4;
+      color: #141414;
+      border: 1px solid #141414;
+      border-radius: 4px;
+      box-shadow: 0 10px 25px rgba(20, 20, 20, 0.08);
+    }
+    .leaflet-popup-tip {
+      background: #FAF8F4;
+      border-right: 1px solid #141414;
+      border-bottom: 1px solid #141414;
+    }
+
+    /* 3D Projected Marker */
+    .marker-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .marker-3d:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      z-index: 20;
+    }
+
+    /* Accordion smooth transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease;
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Subtle floating animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="paper-texture antialiased selection:bg-ink selection:text-paper">
+
+  <!-- ==================== STICKY TOP NAVIGATION ==================== -->
+  <header class="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand Logo -->
+        <a href="#hero" class="flex items-center gap-3 group">
+          <svg width="34" height="44" viewBox="0 0 34 44" fill="none" class="transition-transform duration-500 group-hover:scale-105" aria-hidden="true">
+            <ellipse cx="17" cy="22" rx="15" ry="20" stroke="#141414" stroke-width="1.2"/>
+            <ellipse cx="17" cy="22" rx="12" ry="17" stroke="#141414" stroke-width="0.6" stroke-dasharray="2 1.5"/>
+            <text x="17" y="25" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="13" font-style="italic" font-weight="600" fill="#141414">D</text>
+          </svg>
+          <div>
+            <div class="font-display text-lg font-semibold tracking-wider text-ink leading-none">Diptyque Paris</div>
+            <div class="text-[10px] tracking-[0.22em] text-charcoal uppercase mt-0.5">RETAIL CASE STUDY</div>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-6 text-xs tracking-widest text-charcoal">
+          <a href="#sec-01" class="hover:text-ink transition-colors py-1 border-b border-transparent hover:border-ink">品牌起源</a>
+          <a href="#sec-02" class="hover:text-ink transition-colors py-1 border-b border-transparent hover:border-ink">門市分布</a>
+          <a href="#sec-03" class="hover:text-ink transition-colors py-1 border-b border-transparent hover:border-ink">3D 旗艦店</a>
+          <a href="#sec-04" class="hover:text-ink transition-colors py-1 border-b border-transparent hover:border-ink">商品矩陣</a>
+          <a href="#sec-05" class="hover:text-ink transition-colors py-1 border-b border-transparent hover:border-ink">五感護城河</a>
+          <a href="#sec-06" class="hover:text-ink transition-colors py-1 border-b border-transparent hover:border-ink">2025–26 現況</a>
+          <a href="#sec-07" class="hover:text-ink transition-colors py-1 border-b border-transparent hover:border-ink">管理反思</a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="lg:hidden p-2 border border-hairline rounded text-ink hover:bg-parchment transition" aria-label="開啟選單">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="21" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-paper border-b border-hairline px-4 py-4">
+      <div class="grid grid-cols-2 gap-3 text-sm text-charcoal">
+        <a href="#sec-01" class="mobile-nav-link px-3 py-2 border border-hairline rounded hover:bg-parchment">01 品牌起源</a>
+        <a href="#sec-02" class="mobile-nav-link px-3 py-2 border border-hairline rounded hover:bg-parchment">02 門市分布</a>
+        <a href="#sec-03" class="mobile-nav-link px-3 py-2 border border-hairline rounded hover:bg-parchment">03 3D 旗艦店</a>
+        <a href="#sec-04" class="mobile-nav-link px-3 py-2 border border-hairline rounded hover:bg-parchment">04 商品矩陣</a>
+        <a href="#sec-05" class="mobile-nav-link px-3 py-2 border border-hairline rounded hover:bg-parchment">05 五感護城河</a>
+        <a href="#sec-06" class="mobile-nav-link px-3 py-2 border border-hairline rounded hover:bg-parchment">06 2025–26 現況</a>
+        <a href="#sec-07" class="mobile-nav-link px-3 py-2 border border-hairline rounded hover:bg-parchment col-span-2">07 管理反思與台灣市場對照</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="hero" class="relative pt-12 pb-20 lg:pt-20 lg:pb-28 border-b border-hairline overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+          <!-- Left Content -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 border border-ink/30 rounded-full text-[11px] tracking-[0.22em] text-charcoal uppercase bg-parchment/60">
+              <span class="w-1.5 h-1.5 rounded-full bg-brass"></span>
+              PARIS · EST. 1961 · 體驗型零售與沙龍香氛個案
+            </div>
+
+            <div>
+              <h1 class="font-display text-6xl sm:text-7xl lg:text-8xl font-medium tracking-tight text-ink leading-[0.95]">
+                Diptyque
+              </h1>
+              <p class="font-serif text-xl sm:text-2xl text-charcoal mt-4 leading-relaxed">
+                把香氛化為藝術與旅行記憶的沙龍奇蹟
+              </p>
+            </div>
+
+            <blockquote class="border-l-2 border-brass pl-5 py-1 text-charcoal text-sm sm:text-base leading-relaxed max-w-2xl">
+              「不靠明星代言與削價促銷，以折衷主義美學、一店一景空間與植物圖鑑敘事，將日常用香昇華為感官策展。」
+            </blockquote>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="#sec-03" class="inline-flex items-center gap-2 px-6 py-3 bg-ink text-paper text-sm tracking-wider rounded hover:bg-forest transition-colors">
+                <span>探索 3D 旗艦店模型</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="#sec-02" class="inline-flex items-center gap-2 px-6 py-3 border border-ink text-ink text-sm tracking-wider rounded hover:bg-parchment transition-colors">
+                <span>查看全球與台灣據點</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+
+            <!-- 3 Key Metric Cards -->
+            <div class="grid sm:grid-cols-3 gap-4 pt-6">
+              <div class="bg-paper border border-hairline p-4 rounded hover:border-ink transition-colors">
+                <div class="font-display text-2xl font-semibold text-ink">1961 年巴黎創立</div>
+                <p class="text-xs text-charcoal mt-1.5 leading-relaxed">三位藝術家於聖日耳曼大道 34 號起家，逾 65 年獨立美學</p>
+              </div>
+              <div class="bg-paper border border-hairline p-4 rounded hover:border-ink transition-colors">
+                <div class="font-display text-2xl font-semibold text-ink">50+ 植物圖鑑香調</div>
+                <p class="text-xs text-charcoal mt-1.5 leading-relaxed">跨越性別與場域的無性別香氛與居家香氛系統</p>
+              </div>
+              <div class="bg-paper border border-hairline p-4 rounded hover:border-ink transition-colors">
+                <div class="font-display text-2xl font-semibold text-ink">一店一景全球旗艦</div>
+                <p class="text-xs text-charcoal mt-1.5 leading-relaxed">巴黎、倫敦 Maison Diptyque 與台北 101 形象旗艦店</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Editorial Illustration SVG -->
+          <div class="lg:col-span-5 relative flex justify-center">
+            <div class="relative w-full max-w-md">
+              <!-- Floating Tag Top Left -->
+              <div class="hidden sm:flex absolute -top-3 -left-4 z-10 bg-paper border border-ink px-3.5 py-1.5 rounded-full text-xs tracking-wide shadow-sm animate-float-slow">
+                🌿 聖日耳曼大道 34 號 · 藝術起點
+              </div>
+
+              <!-- Main Monochrome + Brass Editorial SVG -->
+              <svg viewBox="0 0 420 500" class="w-full h-auto drop-shadow-sm" role="img" aria-label="Diptyque 經典橢圓香氛蠟燭與植物插畫">
+                <!-- Outer Editorial Frame -->
+                <rect x="10" y="10" width="400" height="480" rx="8" fill="#F2EFE9" stroke="#D8D3C8" stroke-width="1"/>
+                <rect x="20" y="20" width="380" height="460" rx="4" fill="#FAF8F4" stroke="#141414" stroke-width="0.8"/>
+
+                <!-- Botanical Fig Leaves & Tuberose Sprigs Background -->
+                <g stroke="#2C3E35" stroke-width="1.1" fill="none" opacity="0.75">
+                  <!-- Left Fig Branch -->
+                  <path d="M55 370 C 65 290, 95 230, 125 140"/>
+                  <path d="M88 260 C 55 245, 48 215, 72 198 C 84 218, 95 235, 88 260 Z" fill="#2C3E35" fill-opacity="0.08"/>
+                  <path d="M108 195 C 78 175, 76 142, 102 132 C 114 152, 118 172, 108 195 Z" fill="#2C3E35" fill-opacity="0.08"/>
+                  <!-- Right Tuberose Branch -->
+                  <path d="M360 365 C 348 285, 322 225, 295 145"/>
+                  <path d="M332 255 C 362 240, 368 208, 342 195 C 330 212, 326 232, 332 255 Z" fill="#9C8253" fill-opacity="0.12" stroke="#9C8253"/>
+                  <path d="M312 188 C 340 168, 342 138, 316 128 C 306 148, 304 168, 312 188 Z" fill="#9C8253" fill-opacity="0.12" stroke="#9C8253"/>
+                </g>
+
+                <!-- Fine Double-Oval Architectural Frame -->
+                <ellipse cx="210" cy="245" rx="135" ry="188" fill="#FAF8F4" stroke="#141414" stroke-width="1.4"/>
+                <ellipse cx="210" cy="245" rx="126" ry="179" fill="none" stroke="#9C8253" stroke-width="0.9" stroke-dasharray="3 3"/>
+
+                <!-- Top Subtitle inside Oval -->
+                <text x="210" y="102" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="11" letter-spacing="4" fill="#4A4844">34 BOULEVARD SAINT-GERMAIN</text>
+
+                <!-- Candle Flame & Halo -->
+                <circle cx="210" cy="148" r="22" fill="#9C8253" fill-opacity="0.12"/>
+                <path d="M210 124 C 217 137, 219 148, 210 157 C 201 148, 203 137, 210 124 Z" fill="#9C8253"/>
+                <path d="M210 135 C 213 142, 214 148, 210 153 C 206 148, 207 142, 210 135 Z" fill="#FAF8F4"/>
+                <!-- Wick -->
+                <line x1="210" y1="157" x2="210" y2="170" stroke="#141414" stroke-width="1.8"/>
+
+                <!-- Iconic Glass Candle Vessel -->
+                <path d="M135 174 L144 345 C145 358, 275 358, 276 345 L285 174 Z" fill="#FAF8F4" stroke="#141414" stroke-width="1.6"/>
+                <!-- Wax Top Rim -->
+                <ellipse cx="210" cy="174" rx="75" ry="13" fill="#F2EFE9" stroke="#141414" stroke-width="1.4"/>
+                <!-- Glass Thickness Base -->
+                <path d="M144 330 C160 340, 260 340, 276 330" fill="none" stroke="#141414" stroke-width="1" opacity="0.5"/>
+
+                <!-- Iconic Oval Label on Vessel -->
+                <ellipse cx="210" cy="260" rx="52" ry="64" fill="#FAF8F4" stroke="#141414" stroke-width="1.5"/>
+                <ellipse cx="210" cy="260" rx="46" ry="58" fill="none" stroke="#141414" stroke-width="0.7"/>
+
+                <!-- Dancing Typography (Diptyque Signature) -->
+                <g font-family="'Cormorant Garamond', serif" font-weight="700" fill="#141414" font-size="18">
+                  <text x="180" y="238">P</text>
+                  <text x="196" y="232">H</text>
+                  <text x="215" y="240">I</text>
+                  <text x="228" y="233">L</text>
+                  <text x="176" y="262">O</text>
+                  <text x="194" y="256">S</text>
+                  <text x="210" y="265">Y</text>
+                  <text x="227" y="258">K</text>
+                  <text x="191" y="284">O</text>
+                  <text x="214" y="288">S</text>
+                </g>
+                <text x="210" y="308" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-style="italic" font-size="11" fill="#4A4844">diptyque paris</text>
+
+                <!-- Bottom Signature inside Frame -->
+                <text x="210" y="396" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-style="italic" font-size="15" fill="#141414">L’Art du Parfum · Maison Fondée en 1961</text>
+                <line x1="150" y1="408" x2="270" y2="408" stroke="#9C8253" stroke-width="0.8"/>
+                <text x="210" y="426" text-anchor="middle" font-family="'Noto Serif TC', serif" font-size="11" letter-spacing="3" fill="#4A4844">嗅覺風景・植物圖鑑</text>
+              </svg>
+
+              <!-- Floating Tag Bottom Right -->
+              <div class="hidden sm:flex absolute -bottom-3 -right-3 z-10 bg-ink text-paper px-4 py-1.5 rounded-full text-xs tracking-wide shadow-md">
+                🕯️ 一店一景 · 折衷主義空間
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 01: BRAND STORY & PROFILE ==================== -->
+    <section id="sec-01" class="py-20 border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div>
+            <div class="text-xs tracking-[0.25em] text-brass uppercase font-medium">01 · BRAND STORY &amp; PROFILE</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-2">品牌起源與里程碑</h2>
+          </div>
+          <p class="text-sm text-charcoal max-w-md">從左岸藝廊出發，三位不同領域的藝術家如何改寫當代沙龍香氛與居家美學的定義。</p>
+        </div>
+
+        <!-- Profile Table + Manifesto -->
+        <div class="grid lg:grid-cols-12 gap-8 mb-12">
+          <!-- Corporate Profile Table -->
+          <div class="lg:col-span-7 bg-paper border border-hairline rounded overflow-hidden">
+            <div class="px-6 py-4 bg-parchment border-b border-hairline flex items-center justify-between">
+              <span class="font-serif font-semibold text-ink">品牌檔案 · Brand Dossier</span>
+              <span class="text-xs tracking-widest text-charcoal uppercase">PARIS · 1961</span>
+            </div>
+            <dl class="divide-y divide-hairline text-sm">
+              <div class="grid sm:grid-cols-3 px-6 py-3.5 gap-2">
+                <dt class="font-medium text-charcoal">品牌名稱</dt>
+                <dd class="sm:col-span-2 text-ink font-medium">Diptyque Paris（源自希臘文「雙聯畫」）</dd>
+              </div>
+              <div class="grid sm:grid-cols-3 px-6 py-3.5 gap-2">
+                <dt class="font-medium text-charcoal">創立年份與地點</dt>
+                <dd class="sm:col-span-2 text-ink">1961 年，法國巴黎聖日耳曼大道 34 號（34 Boulevard Saint-Germain）</dd>
+              </div>
+              <div class="grid sm:grid-cols-3 px-6 py-3.5 gap-2">
+                <dt class="font-medium text-charcoal">三位創辦人</dt>
+                <dd class="sm:col-span-2 text-ink">Desmond Knox-Leet（畫家）、Christiane Gautrot（室內設計師）、Yves Coueslant（劇場佈景師）</dd>
+              </div>
+              <div class="grid sm:grid-cols-3 px-6 py-3.5 gap-2">
+                <dt class="font-medium text-charcoal">核心定位</dt>
+                <dd class="sm:col-span-2 text-ink">藝術沙龍香氛、香氛蠟燭、個人護理與居家生活美學</dd>
+              </div>
+              <div class="grid sm:grid-cols-3 px-6 py-3.5 gap-2">
+                <dt class="font-medium text-charcoal">台灣市場佈局</dt>
+                <dd class="sm:col-span-2 text-ink">由 10/10 集團代理，涵蓋台北 101 形象旗艦店、百貨專門店及 10/10 APOTHECARY 選物專櫃</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Brand Manifesto Card -->
+          <div class="lg:col-span-5 bg-ink text-paper p-8 rounded flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-44 h-56 rounded-full border border-paper/15 pointer-events-none"></div>
+            <div>
+              <div class="text-xs tracking-[0.25em] text-brass uppercase">BRAND MANIFESTO</div>
+              <p class="font-serif text-xl sm:text-2xl leading-relaxed mt-5">
+                「一場始於畫廊的感官漫遊——以自然、旅行與記憶為原料，打造不受潮流束縛的嗅覺風景。」
+              </p>
+            </div>
+            <div class="mt-8 pt-5 border-t border-paper/15 text-xs text-paper/75 leading-relaxed">
+              店名 <em>Diptyque</em> 源自巴黎創始店兩側對稱的櫥窗，象徵品牌在「藝術插畫」與「嗅覺創作」之間的雙重對話。
+            </div>
+          </div>
+        </div>
+
+        <!-- Core Contrast Block -->
+        <div class="mb-14">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="h-px flex-1 bg-hairline"></span>
+            <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink text-center">關鍵分野：「沙龍香氛美學」≠「傳統商業大牌香水」</h3>
+            <span class="h-px flex-1 bg-hairline"></span>
+          </div>
+          <div class="grid md:grid-cols-2 gap-6">
+            <!-- Diptyque Card -->
+            <div class="bg-paper border border-ink p-6 rounded">
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-serif text-lg font-semibold text-ink">Diptyque 沙龍香氛美學</span>
+                <span class="text-[11px] px-2.5 py-0.5 bg-ink text-paper rounded-full">藝術策展邏輯</span>
+              </div>
+              <ul class="space-y-2.5 text-sm text-charcoal">
+                <li class="flex gap-2.5"><span class="text-brass">✦</span><span><strong class="text-ink">獨立調香師自由創作：</strong>以旅行與記憶為題，不追逐市場焦點小組預測。</span></li>
+                <li class="flex gap-2.5"><span class="text-brass">✦</span><span><strong class="text-ink">零明星代言人：</strong>由黑白雙面插畫與躍動字體承擔品牌視覺敘事。</span></li>
+                <li class="flex gap-2.5"><span class="text-brass">✦</span><span><strong class="text-ink">一店一景建築美學：</strong>每間旗艦店揉合巴黎奧斯曼元素與在地工藝。</span></li>
+                <li class="flex gap-2.5"><span class="text-brass">✦</span><span><strong class="text-ink">無性別植物圖鑑：</strong>1968 年起打破男女香框架，強調個人氣味認同。</span></li>
+              </ul>
+            </div>
+
+            <!-- Traditional Luxury Card -->
+            <div class="bg-parchment/70 border border-hairline p-6 rounded">
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-serif text-lg font-semibold text-charcoal">傳統商業大牌香水</span>
+                <span class="text-[11px] px-2.5 py-0.5 border border-charcoal/40 text-charcoal rounded-full">大眾流量邏輯</span>
+              </div>
+              <ul class="space-y-2.5 text-sm text-charcoal">
+                <li class="flex gap-2.5"><span class="text-charcoal/60">•</span><span><strong>巨額明星與影視廣告：</strong>以好萊塢巨星形象快速建立知名度與送禮聯想。</span></li>
+                <li class="flex gap-2.5"><span class="text-charcoal/60">•</span><span><strong>高度標準化免稅專櫃：</strong>全球一致的燈箱與陳列模組，便於快速複製。</span></li>
+                <li class="flex gap-2.5"><span class="text-charcoal/60">•</span><span><strong>高頻衍生款（Flankers）：</strong>每年推出濃情版、限量版維持貨架新鮮感。</span></li>
+                <li class="flex gap-2.5"><span class="text-charcoal/60">•</span><span><strong>明確男女分眾與檔期促銷：</strong>依賴週年慶、免稅組合與滿額贈拉動銷量。</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Development Timeline -->
+        <div class="bg-paper border border-hairline rounded p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <div>
+              <h3 class="font-serif text-xl font-semibold text-ink">品牌演進互動時間軸（1961–2026）</h3>
+              <p class="text-xs text-charcoal mt-1">點擊下方年份節點，檢視 Diptyque 的關鍵轉折與零售佈局</p>
+            </div>
+            <span id="timeline-badge" class="text-xs tracking-widest uppercase px-3 py-1 bg-parchment border border-hairline rounded-full text-ink self-start sm:self-auto">STEP 1 / 6</span>
+          </div>
+
+          <!-- Year Buttons -->
+          <div id="timeline-buttons" class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-6"></div>
+
+          <!-- Active Year Detail Card -->
+          <div id="timeline-detail" class="bg-parchment/60 border border-hairline rounded p-6 transition-all duration-300">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 02: GEOGRAPHIC FOOTPRINT ==================== -->
+    <section id="sec-02" class="py-20 border-b border-hairline bg-parchment/40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="text-xs tracking-[0.25em] text-brass uppercase font-medium">02 · GEOGRAPHIC FOOTPRINT</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-2">全球指標旗艦 × 台灣據點互動地圖</h2>
+          </div>
+          <p class="text-sm text-charcoal max-w-md">從巴黎聖日耳曼大道出發，觀察 Diptyque 如何以「文化宅邸旗艦」與「精選百貨專門店」建構稀缺通路網。</p>
+        </div>
+
+        <!-- Map Controls Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <!-- Viewport Switchers -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setMapView('global')" class="px-3.5 py-2 text-xs font-medium bg-ink text-paper rounded hover:bg-forest transition">🌍 全球旗艦視野</button>
+            <button onclick="setMapView('taiwan')" class="px-3.5 py-2 text-xs font-medium bg-paper border border-ink text-ink rounded hover:bg-parchment transition">🇹🇼 台灣全區分布</button>
+            <button onclick="setMapView('taipei')" class="px-3.5 py-2 text-xs font-medium bg-paper border border-ink text-ink rounded hover:bg-parchment transition">🏙️ 台北信義核心特寫</button>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="map-filters" class="flex flex-wrap gap-2">
+            <button data-filter="all" class="map-filter-btn px-3 py-1.5 text-xs rounded-full border border-ink bg-ink text-paper transition">全部據點 (10)</button>
+            <button data-filter="global" class="map-filter-btn px-3 py-1.5 text-xs rounded-full border border-hairline bg-paper text-charcoal hover:border-ink transition">全球指標旗艦</button>
+            <button data-filter="tw-boutique" class="map-filter-btn px-3 py-1.5 text-xs rounded-full border border-hairline bg-paper text-charcoal hover:border-ink transition">台灣形象旗艦/專門店</button>
+            <button data-filter="tw-select" class="map-filter-btn px-3 py-1.5 text-xs rounded-full border border-hairline bg-paper text-charcoal hover:border-ink transition">台灣 10/10 選物專櫃</button>
+          </div>
+        </div>
+
+        <!-- Map + Right Panel -->
+        <div class="grid lg:grid-cols-12 gap-6">
+          <!-- Leaflet Map -->
+          <div class="lg:col-span-7 bg-paper border border-ink rounded overflow-hidden shadow-sm">
+            <div id="diptyque-map" class="w-full h-[420px] sm:h-[480px] z-10"></div>
+          </div>
+
+          <!-- Store Detail + Scrollable List -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <!-- Active Store Detail Card -->
+            <div id="active-store-card" class="bg-paper border border-ink rounded p-5">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Scrollable Store List -->
+            <div class="bg-paper border border-hairline rounded overflow-hidden flex-1">
+              <div class="px-4 py-2.5 bg-parchment border-b border-hairline text-xs font-medium text-charcoal flex justify-between">
+                <span>據點清單（點擊定位）</span>
+                <span id="store-count-label">顯示 10 處</span>
+              </div>
+              <div id="store-list" class="divide-y divide-hairline max-h-[250px] overflow-y-auto">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Distribution Summary Bar -->
+        <div class="mt-6 bg-paper border border-hairline rounded p-4 grid sm:grid-cols-3 gap-4 text-xs">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-ink shrink-0"></span>
+            <div>
+              <div class="font-medium text-ink">全球文化宅邸與創始旗艦（4 處精選）</div>
+              <div class="text-charcoal">巴黎聖日耳曼 34 號、Maison Paris / London、東京青山</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-brass shrink-0"></span>
+            <div>
+              <div class="font-medium text-ink">台灣形象旗艦與百貨專門店（5 處）</div>
+              <div class="text-charcoal">台北 101 旗艦、微風信義、SOGO 復興、台中新光、高雄巨蛋</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-forest shrink-0"></span>
+            <div>
+              <div class="font-medium text-ink">10/10 APOTHECARY 選物據點（1 處代表）</div>
+              <div class="text-charcoal">台北大安旗艦選物空間，銜接深度香氛藏家</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 03: STORE DESIGN, VMD & 3D MODEL ==================== -->
+    <section id="sec-03" class="py-20 border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div>
+            <div class="text-xs tracking-[0.25em] text-brass uppercase font-medium">03 · STORE DESIGN, VMD &amp; 3D MODEL</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-2">一店一景美學 × 互動 3D 旗艦店</h2>
+          </div>
+          <p class="text-sm text-charcoal max-w-md">拒絕複製貼上的全球標準櫃，將巴黎奧斯曼公寓語彙與在地工藝交織，創造令人駐足的空間敘事。</p>
+        </div>
+
+        <!-- Part A: One Store One Aesthetic Switcher -->
+        <div class="bg-paper border border-hairline rounded p-6 mb-10">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <h3 class="font-serif text-lg font-semibold text-ink">「一店一景」全球代表門市特色切換</h3>
+            <div id="boutique-tabs" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div id="boutique-panel" class="grid md:grid-cols-3 gap-6 bg-parchment/50 border border-hairline rounded p-5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Part B: 3 VMD Principles Cards -->
+        <div class="grid md:grid-cols-3 gap-6 mb-12">
+          <div class="bg-paper border border-hairline p-6 rounded">
+            <div class="font-display text-3xl text-brass mb-2">01</div>
+            <h4 class="font-serif font-semibold text-ink mb-2">折衷主義與在地工藝對話</h4>
+            <p class="text-sm text-charcoal leading-relaxed">以法式奧斯曼牆面線板與人字拼木地板為骨架，揉合當地手工陶磚、石材或木作工藝，讓每家店都成為獨一無二的城市客廳。</p>
+          </div>
+          <div class="bg-paper border border-hairline p-6 rounded">
+            <div class="font-display text-3xl text-brass mb-2">02</div>
+            <h4 class="font-serif font-semibold text-ink mb-2">黑白橢圓陣列與劇場光影</h4>
+            <p class="text-sm text-charcoal leading-relaxed">運用高聳拱門層架排列數十款黑白橢圓蠟燭，搭配 2700K 暖色焦點投射，營造如藝廊畫作般的視覺焦點與通透層次。</p>
+          </div>
+          <div class="bg-paper border border-hairline p-6 rounded">
+            <div class="font-display text-3xl text-brass mb-2">03</div>
+            <h4 class="font-serif font-semibold text-ink mb-2">宅邸式動線與無壓迫試香</h4>
+            <p class="text-sm text-charcoal leading-relaxed">打破百貨冷硬櫃台阻隔，以中央卡拉拉大理石諮詢桌與陶瓷聞香罩，引導顧客像造訪藝術家巴黎公寓般從容體驗。</p>
+          </div>
+        </div>
+
+        <!-- Part C: Live Interactive 3D Boutique Cutaway Model -->
+        <div class="bg-paper border border-ink rounded overflow-hidden shadow-sm">
+          <!-- Top Bar of 3D Viewer -->
+          <div class="px-5 py-3.5 bg-ink text-paper flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-brass"></span>
+              <span class="font-serif text-sm sm:text-base tracking-wide">互動 3D 旗艦店建築剖面模型（Three.js 即時渲染）</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button id="btn-zoom-in" class="px-2.5 py-1 border border-paper/30 rounded hover:bg-paper/10 transition" title="放大">＋</button>
+              <button id="btn-zoom-out" class="px-2.5 py-1 border border-paper/30 rounded hover:bg-paper/10 transition" title="縮小">－</button>
+              <button id="btn-autorotate" class="px-3 py-1 border border-paper/30 rounded hover:bg-paper/10 transition">暫停自動旋轉</button>
+              <button id="btn-reset-3d" class="px-3 py-1 border border-paper/30 rounded hover:bg-paper/10 transition">重設視角</button>
+            </div>
+          </div>
+
+          <!-- Camera Viewpoint Preset Buttons -->
+          <div id="camera-presets" class="px-5 py-3 bg-parchment border-b border-hairline flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- 3D Canvas Container + Overlay Markers -->
+          <div class="relative w-full h-[420px] sm:h-[480px] bg-[#ECE8E0] select-none" id="three-wrapper">
+            <canvas id="three-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+            <!-- 3D Projected HTML Markers Layer -->
+            <div id="three-markers" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            <!-- Interaction Hint -->
+            <div class="absolute bottom-3 left-3 bg-paper/90 backdrop-blur-sm border border-hairline px-3 py-1.5 rounded text-[11px] text-charcoal pointer-events-none">
+              拖曳旋轉視角 · 滾輪縮放 · 點擊編號標記切換導覽
+            </div>
+          </div>
+
+          <!-- Concierge Narration Card -->
+          <div class="p-5 sm:p-6 bg-paper border-t border-hairline flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-3xl">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] tracking-widest uppercase px-2.5 py-0.5 bg-parchment border border-hairline rounded-full text-brass font-medium">沙龍香氛顧問導覽</span>
+                <span id="concierge-zone-title" class="font-serif font-semibold text-ink text-base">全景鳥瞰：巴黎公寓式空間格局</span>
+              </div>
+              <p id="concierge-text" class="text-sm text-charcoal leading-relaxed">
+                歡迎蒞臨 Diptyque 形象旗艦店。我們以巴黎奧斯曼公寓為靈感，從入口藝術櫥窗、高聳的黑白蠟燭圖鑑牆，到中央卡拉拉大理石試香吧台與客製包裝區，邀請您放慢腳步，展開一場五感漫遊。
+              </p>
+            </div>
+
+            <!-- Web Speech API Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btn-speech-toggle" class="px-3.5 py-2 text-xs border border-ink rounded hover:bg-parchment transition">
+                🔊 語音導覽：關
+              </button>
+              <button id="btn-speech-play" class="px-3.5 py-2 text-xs bg-ink text-paper rounded hover:bg-forest transition">
+                ▶ 播放導覽
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 04: MERCHANDISING STRATEGY ==================== -->
+    <section id="sec-04" class="py-20 border-b border-hairline bg-parchment/40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div>
+            <div class="text-xs tracking-[0.25em] text-brass uppercase font-medium">04 · MERCHANDISING STRATEGY</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-2">體驗層級 × 價格帶：香氛商品定位矩陣</h2>
+          </div>
+          <p class="text-sm text-charcoal max-w-md">點擊矩陣中的任一象限，拆解 Diptyque 如何兼顧入門獲客、高頻回購與頂級品牌溢價。</p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+          <!-- Interactive 2x2 Matrix -->
+          <div class="lg:col-span-7 bg-paper border border-hairline rounded p-6">
+            <div class="flex items-center justify-between text-xs text-charcoal mb-3">
+              <span class="font-medium">↑ 體驗與收藏價值（高）</span>
+              <span>點擊象限檢視策略分析</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Top-Left: Entry & Gift -->
+              <button data-quad="entry" class="matrix-quad text-left p-5 rounded border border-hairline bg-parchment/50 hover:border-ink transition">
+                <div class="text-[11px] tracking-widest text-forest uppercase font-medium">高美學體驗 × 中低價格帶</div>
+                <div class="font-serif text-lg font-semibold text-ink mt-1">入門禮贈與高頻接觸層</div>
+                <p class="text-xs text-charcoal mt-2 leading-relaxed">固體香膏、洗沐身體護理、70g 迷你蠟燭、車用擴香</p>
+              </button>
+
+              <!-- Top-Right: Flagship Collectible -->
+              <button data-quad="collectible" class="matrix-quad text-left p-5 rounded border border-hairline bg-parchment/50 hover:border-ink transition">
+                <div class="text-[11px] tracking-widest text-brass uppercase font-medium">極致工藝稀缺 × 高價格帶</div>
+                <div class="font-serif text-lg font-semibold text-ink mt-1">頂級收藏與店格門面層</div>
+                <p class="text-xs text-charcoal mt-2 leading-relaxed">Les Essences 頂級淡香精、Les Mondes 補充蠟燭、城市限定與吹製玻璃燭罩</p>
+              </button>
+
+              <!-- Bottom-Left: Forbidden Zone -->
+              <button data-quad="forbidden" class="matrix-quad text-left p-5 rounded border border-dashed border-terracotta/50 bg-terracotta/5 hover:border-terracotta transition">
+                <div class="text-[11px] tracking-widest text-terracotta uppercase font-medium">0% 絕對禁區</div>
+                <div class="font-serif text-lg font-semibold text-terracotta mt-1">低質感削價促銷 / 折扣戰</div>
+                <p class="text-xs text-charcoal mt-2 leading-relaxed">嚴守全球定價紀律，絕不以清倉特賣與深度折扣侵蝕品牌資產</p>
+              </button>
+
+              <!-- Bottom-Right: Core Hero -->
+              <button data-quad="core" class="matrix-quad text-left p-5 rounded border-2 border-ink bg-paper shadow-sm transition">
+                <div class="text-[11px] tracking-widest text-ink uppercase font-medium">高情感黏著 × 中高價格帶</div>
+                <div class="font-serif text-lg font-semibold text-ink mt-1">核心高回購主力層</div>
+                <p class="text-xs text-charcoal mt-2 leading-relaxed">Orphéon 爵夢、Fleur de Peau 肌膚之華、Tam Dao 譚道、Philosykos 與 190g 經典蠟燭</p>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-charcoal mt-3 pt-2 border-t border-hairline">
+              <span>← 價格帶（低）</span>
+              <span>價格帶（高） →</span>
+            </div>
+          </div>
+
+          <!-- Strategic Analysis Panel -->
+          <div id="matrix-detail" class="lg:col-span-5 bg-ink text-paper rounded p-7 flex flex-col justify-between">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 05: SENSORY MOAT & STORYTELLING ==================== -->
+    <section id="sec-05" class="py-20 border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="text-xs tracking-[0.25em] text-brass uppercase font-medium">05 · SENSORY MOAT &amp; STORYTELLING</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-2">敘事飛輪 × 標籤對比 × 工藝工序 × 五感沙龍</h2>
+          </div>
+          <p class="text-sm text-charcoal max-w-md">品牌護城河不只來自配方，更來自從插畫、翻轉標籤到點燭儀式的完整文化系統。</p>
+        </div>
+
+        <!-- 5-Step Brand Value Flywheel -->
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-5">Diptyque 品牌價值五步飛輪</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-paper border border-hairline p-5 rounded relative">
+              <div class="font-display text-2xl text-brass">01</div>
+              <div class="font-serif font-semibold text-ink mt-1">旅途記憶與自然靈感</div>
+              <p class="text-xs text-charcoal mt-2 leading-relaxed">從希臘無花果林到巴黎左岸爵士俱樂部，將真實記憶轉譯為氣味命題。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="font-display text-2xl text-brass">02</div>
+              <div class="font-serif font-semibold text-ink mt-1">獨立調香師無設限創作</div>
+              <p class="text-xs text-charcoal mt-2 leading-relaxed">賦予調香師極高自由度與頂級天然原料預算，保留氣味的藝術張力。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="font-display text-2xl text-brass">03</div>
+              <div class="font-serif font-semibold text-ink mt-1">雙面插畫與躍動字體</div>
+              <p class="text-xs text-charcoal mt-2 leading-relaxed">以黑白橢圓標籤與背面隱藏插畫說故事，讓瓶身本身成為微型藝廊。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="font-display text-2xl text-brass">04</div>
+              <div class="font-serif font-semibold text-ink mt-1">沙龍式無壓迫深度試香</div>
+              <p class="text-xs text-charcoal mt-2 leading-relaxed">顧問以畫面與情境取代生硬香調表，建立高信任感的個人化推薦。</p>
+            </div>
+            <div class="bg-paper border border-ink p-5 rounded bg-parchment/40">
+              <div class="font-display text-2xl text-brass">05</div>
+              <div class="font-serif font-semibold text-ink mt-1">藏家蒐集與生活回購</div>
+              <p class="text-xs text-charcoal mt-2 leading-relaxed">從香水延伸至蠟燭、洗沐與補充裝，形成跨場域的長期品牌黏著。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Communication Comparison + 3D Flippable Oval Label -->
+        <div class="grid lg:grid-cols-12 gap-8 items-center bg-parchment/50 border border-hairline rounded p-6 sm:p-8">
+          <!-- Left: Comparison Toggle -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-serif text-xl font-semibold text-ink">溝通哲學對照</h3>
+              <div class="inline-flex border border-ink rounded overflow-hidden text-xs">
+                <button id="comm-btn-diptyque" class="px-3.5 py-1.5 bg-ink text-paper transition">Diptyque 雙面敘事標籤</button>
+                <button id="comm-btn-trad" class="px-3.5 py-1.5 bg-paper text-charcoal hover:text-ink transition">傳統精品明星廣告</button>
+              </div>
+            </div>
+
+            <div id="comm-panel" class="bg-paper border border-hairline rounded p-5 space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Interactive 3D Flippable Diptyque Oval Label -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="flex items-center gap-2 mb-3 text-xs">
+              <button id="label-select-orpheon" class="px-3 py-1 rounded-full border border-ink bg-ink text-paper transition">ORPHÉON 爵夢</button>
+              <button id="label-select-philosykos" class="px-3 py-1 rounded-full border border-hairline bg-paper text-charcoal hover:border-ink transition">PHILOSYKOS 希臘無花果</button>
+            </div>
+
+            <div class="flip-scene w-full max-w-[280px]">
+              <div id="oval-flip-card" class="flip-card cursor-pointer" title="點擊翻轉標籤">
+                <!-- Front Face -->
+                <div class="flip-face flex items-center justify-center">
+                  <div class="w-60 h-80 rounded-[50%] bg-paper border-2 border-ink p-3 shadow-md flex items-center justify-center">
+                    <div class="w-full h-full rounded-[50%] border border-ink/50 flex flex-col items-center justify-between py-8 px-6 text-center">
+                      <div class="text-[10px] tracking-[0.25em] text-charcoal uppercase">EAU DE PARFUM</div>
+                      <div id="label-front-title" class="font-display text-3xl font-bold tracking-widest text-ink leading-tight">
+                        O R P<br/>H É O N
+                      </div>
+                      <div class="space-y-1">
+                        <div class="w-10 h-px bg-ink mx-auto"></div>
+                        <div class="font-display italic text-sm text-ink">diptyque paris</div>
+                        <div class="text-[9px] tracking-widest text-charcoal">34 bd saint germain</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Back Face (Hidden Story & Botanical Art) -->
+                <div class="flip-face flip-back flex items-center justify-center">
+                  <div class="w-60 h-80 rounded-[50%] bg-ink text-paper border-2 border-brass p-3 shadow-md flex items-center justify-center">
+                    <div class="w-full h-full rounded-[50%] border border-paper/30 flex flex-col items-center justify-center px-7 text-center space-y-3">
+                      <div class="text-[10px] tracking-[0.22em] text-brass uppercase">BACK LABEL STORY</div>
+                      <div id="label-back-subtitle" class="font-serif text-base font-semibold text-paper">巴黎左岸爵士俱樂部</div>
+                      <p id="label-back-story" class="text-xs text-paper/80 leading-relaxed">
+                        向 1960 年代緊鄰聖日耳曼 34 號的 Orphéon 酒吧致敬：溫潤雪松木、氤氳雪茄煙霧、杜松子酒香與零陵香豆交織的微醺夜晚。
+                      </p>
+                      <div id="label-back-notes" class="text-[11px] text-brass pt-1 border-t border-paper/20 w-full">
+                        杜松子 · 雪松 · 零陵香豆 · 茉莉
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-flip-label" class="mt-4 px-5 py-2 text-xs tracking-wider border border-ink bg-paper text-ink rounded-full hover:bg-ink hover:text-paper transition">
+              ↻ 翻轉背面插畫與香氛故事
+            </button>
+          </div>
+        </div>
+
+        <!-- Craftsmanship & Candle Ritual Timeline -->
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-5">工藝工序與點燭養護儀式</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="text-xs text-brass tracking-widest uppercase font-medium">STEP 01 · 製作</div>
+              <div class="font-serif font-semibold text-ink mt-1">手工製蠟 12 道工序</div>
+              <p class="text-xs text-charcoal mt-2 leading-relaxed">依不同香調量身調配專屬蠟質與棉芯粗細，確保燃燒擴香穩定均勻。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="text-xs text-brass tracking-widest uppercase font-medium">STEP 02 · 初燃</div>
+              <div class="font-serif font-semibold text-ink mt-1">首次點燃 2–3 小時</div>
+              <p class="text-xs text-charcoal mt-2 leading-relaxed">讓表層蠟油均勻融化至杯緣形成完整蠟池，避免日後產生隧道凹陷。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="text-xs text-brass tracking-widest uppercase font-medium">STEP 03 · 養護</div>
+              <div class="font-serif font-semibold text-ink mt-1">每次修剪燭芯至 3–5mm</div>
+              <p class="text-xs text-charcoal mt-2 leading-relaxed">點燃前修剪燭芯並維持置中，有效減少黑煙並延長約 60 小時燃燒壽命。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="text-xs text-brass tracking-widest uppercase font-medium">STEP 04 · 再生</div>
+              <div class="font-serif font-semibold text-ink mt-1">空杯清潔再生利用</div>
+              <p class="text-xs text-charcoal mt-2 leading-relaxed">燃盡後溫水洗淨即可化為花器、刷具筒，或搭配 2026 補充裝循環使用。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Five Senses Salon Grid -->
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-5">五感沙龍體驗設計</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="text-lg mb-2">👁️</div>
+              <div class="font-serif font-semibold text-ink">視覺 · Visual</div>
+              <p class="text-xs text-charcoal mt-1.5 leading-relaxed">黑白插畫標籤、躍動字體與專櫃手工挑選的彩色薄紙緞帶包裝。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="text-lg mb-2">🌿</div>
+              <div class="font-serif font-semibold text-ink">嗅覺 · Olfactory</div>
+              <p class="text-xs text-charcoal mt-1.5 leading-relaxed">無性別植物圖鑑與雙重蠟燭疊香提案，創造個人化空間氣味。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="text-lg mb-2">🏺</div>
+              <div class="font-serif font-semibold text-ink">觸覺 · Tactile</div>
+              <p class="text-xs text-charcoal mt-1.5 leading-relaxed">立體浮雕標籤、溫潤陶瓷擴香器與手工吹製玻璃燭罩的器物質感。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="text-lg mb-2">🎷</div>
+              <div class="font-serif font-semibold text-ink">聽覺 · Auditory</div>
+              <p class="text-xs text-charcoal mt-1.5 leading-relaxed">低調優雅的巴黎爵士與從容交談節奏，消弭百貨賣場的喧囂感。</p>
+            </div>
+            <div class="bg-paper border border-hairline p-5 rounded">
+              <div class="text-lg mb-2">💬</div>
+              <div class="font-serif font-semibold text-ink">對話 · Dialogue</div>
+              <p class="text-xs text-charcoal mt-1.5 leading-relaxed">以「畫面、季節與旅行記憶」引導顧客，取代冰冷的成分背誦。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 06: 2025-2026 LATEST EVOLUTION ==================== -->
+    <section id="sec-06" class="py-20 border-b border-hairline bg-parchment/40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div>
+            <div class="text-xs tracking-[0.25em] text-brass uppercase font-medium">06 · 2025–2026 LATEST EVOLUTION</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-2">空間深化與永續工藝的最新進化</h2>
+          </div>
+          <p class="text-sm text-charcoal max-w-md">面對新世代精品消費者的永續期待，Diptyque 在 2025–2026 年交出的產品與通路答卷。</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Card 1 -->
+          <article class="bg-paper border border-hairline p-7 rounded hover:border-ink transition-colors">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[11px] tracking-[0.2em] px-3 py-1 bg-ink text-paper rounded-full uppercase">EXPERIENCE</span>
+              <span class="font-display italic text-sm text-charcoal">2024–2025</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-3">Maison Diptyque 與台北 101 旗艦空間</h3>
+            <p class="text-sm text-charcoal leading-relaxed">
+              於巴黎 Rue Duphot 與倫敦 New Bond Street 打造結合藝廊策展、古董選物與私密香氛諮詢室的「Maison Diptyque」文化宅邸；台灣同步落成台北 101 形象旗艦店，將零售據點升級為城市藝術客廳。
+            </p>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="bg-paper border border-hairline p-7 rounded hover:border-ink transition-colors">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[11px] tracking-[0.2em] px-3 py-1 bg-brass text-paper rounded-full uppercase">PRODUCT</span>
+              <span class="font-display italic text-sm text-charcoal">2026 NEW</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-3">2026 經典香氛蠟燭全面煥新</h3>
+            <p class="text-sm text-charcoal leading-relaxed">
+              攜手設計師 Julie Richoz 重新雕琢標誌性玻璃燭杯，在保留經典輪廓下將杯身減重 10%、強化燭光通透感；同步升級立體浮雕標籤，並導入咖啡、黑芝麻、紫蘇等嶄新植物圖鑑香調。
+            </p>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="bg-paper border border-hairline p-7 rounded hover:border-ink transition-colors">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[11px] tracking-[0.2em] px-3 py-1 bg-forest text-paper rounded-full uppercase">SUSTAINABILITY</span>
+              <span class="font-display italic text-sm text-charcoal">2026 AUTUMN</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-3">Paperfoam 永續補充裝與 Refill 計畫</h3>
+            <p class="text-sm text-charcoal leading-relaxed">
+              2026 年首推採用植物纖維 Paperfoam 包材的經典蠟燭補充裝，相較購買整顆新杯可減少約 24% 碳排放；搭配指定旗艦門市的香水現場填充（Refill）服務，讓奢華體驗與循環永續並存。
+            </p>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="bg-paper border border-hairline p-7 rounded hover:border-ink transition-colors">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[11px] tracking-[0.2em] px-3 py-1 border border-ink text-ink rounded-full uppercase">OMNICHANNEL</span>
+              <span class="font-display italic text-sm text-charcoal">DIGITAL + RETAIL</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-3">全通路客製禮贈體驗</h3>
+            <p class="text-sm text-charcoal leading-relaxed">
+              整合線上植物香調圖鑑、個人化刻字與彩紙緞帶選配，讓顧客能先於數位端探索故事與預約，再無縫銜接實體專櫃深度試香與高端送禮場景，放大禮贈客單價與口碑分享率。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 07: RETAIL MANAGEMENT INSIGHTS ==================== -->
+    <section id="sec-07" class="py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="text-xs tracking-[0.25em] text-brass uppercase font-medium">07 · RETAIL MANAGEMENT INSIGHTS</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-2">體驗零售自檢 × 思考問答 × 台灣競品對照</h2>
+          </div>
+          <p class="text-sm text-charcoal max-w-md">將 Diptyque 的品牌方法論轉化為零售管理者可落地的檢核指標與市場策略洞察。</p>
+        </div>
+
+        <!-- Interactive Retail Manager Self-Checklist -->
+        <div class="bg-paper border border-ink rounded p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <h3 class="font-serif text-xl font-semibold text-ink">高端體驗型零售自檢表（互動勾選）</h3>
+              <p class="text-xs text-charcoal mt-1">勾選您的品牌或門市目前已具備的能力，系統將即時回饋成熟度診斷</p>
+            </div>
+            <div id="checklist-score" class="text-xs font-medium px-3.5 py-1.5 bg-parchment border border-hairline rounded-full text-ink">
+              已達成 0 / 3 項
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4 mb-6">
+            <label class="checklist-card cursor-pointer bg-parchment/50 border border-hairline rounded p-5 flex items-start gap-3 hover:border-ink transition">
+              <input type="checkbox" class="retail-check mt-1 w-4 h-4 accent-[#141414]" />
+              <div>
+                <div class="font-serif font-semibold text-ink text-sm">非來不可的空間理由</div>
+                <p class="text-xs text-charcoal mt-1 leading-relaxed">實體店是否提供網購無法取代的在地美學、五感試用與沉浸氛圍？</p>
+              </div>
+            </label>
+
+            <label class="checklist-card cursor-pointer bg-parchment/50 border border-hairline rounded p-5 flex items-start gap-3 hover:border-ink transition">
+              <input type="checkbox" class="retail-check mt-1 w-4 h-4 accent-[#141414]" />
+              <div>
+                <div class="font-serif font-semibold text-ink text-sm">不靠折扣的敘事定價力</div>
+                <p class="text-xs text-charcoal mt-1 leading-relaxed">產品包裝、工藝故事與限量機制，是否足以支撐顧客原價購買？</p>
+              </div>
+            </label>
+
+            <label class="checklist-card cursor-pointer bg-parchment/50 border border-hairline rounded p-5 flex items-start gap-3 hover:border-ink transition">
+              <input type="checkbox" class="retail-check mt-1 w-4 h-4 accent-[#141414]" />
+              <div>
+                <div class="font-serif font-semibold text-ink text-sm">店員是說書人而非推銷員</div>
+                <p class="text-xs text-charcoal mt-1 leading-relaxed">第一線顧問是否能用情境與記憶對話，而非急於推銷滿額優惠？</p>
+              </div>
+            </label>
+          </div>
+
+          <div id="checklist-diagnosis" class="bg-ink text-paper rounded p-4 text-sm leading-relaxed">
+            請勾選上方項目，檢視您的零售體驗成熟度診斷。
+          </div>
+        </div>
+
+        <!-- Interactive Accordion Q&A -->
+        <div class="space-y-4">
+          <h3 class="font-serif text-xl font-semibold text-ink">深度管理問答與台灣精品香氛對照</h3>
+
+          <!-- Q1 -->
+          <div class="bg-paper border border-hairline rounded overflow-hidden">
+            <button class="accordion-btn w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-parchment/60 transition">
+              <span class="font-serif font-semibold text-ink">Q1：小眾沙龍香氛全球化擴張時，如何兼顧規模成長與稀缺感？</span>
+              <span class="accordion-icon text-xl text-brass transition-transform duration-300">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-6 pb-5 text-sm text-charcoal leading-relaxed border-t border-hairline pt-4">
+                Diptyque 採取<strong>「核心品項穩健放量 × 頂層稀缺限定」</strong>的雙軌策略：一方面以 *Orphéon*、*Fleur de Peau* 與經典 190g 蠟燭在全球高端百貨創造穩定現金流；另一方面透過僅限特定城市販售的「城市限定蠟燭」、高單價 *Les Essences* 頂級香精與文化宅邸限定策展，牢牢守住藏家心中的稀缺光環。
+              </div>
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="bg-paper border border-hairline rounded overflow-hidden">
+            <button class="accordion-btn w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-parchment/60 transition">
+              <span class="font-serif font-semibold text-ink">Q2：「一店一景」高昂裝修成本，在零售商業模型上如何創造回報？</span>
+              <span class="accordion-icon text-xl text-brass transition-transform duration-300">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-6 pb-5 text-sm text-charcoal leading-relaxed border-t border-hairline pt-4">
+                在傳統精品將大量預算投入電視與明星代言時，Diptyque 選擇把行銷費用轉化為<strong>「實體空間資產」</strong>。獨一無二的店裝本身就是最強的社群打卡媒介與免費公關報導，不僅顯著拉長顧客停留時間、提高連帶購買率（香水＋蠟燭＋配件），更建立起難以被電商削價取代的品牌護城河。
+              </div>
+            </div>
+          </div>
+
+          <!-- Q3 (Default Open with Comparison Table) -->
+          <div class="bg-paper border border-ink rounded overflow-hidden">
+            <button class="accordion-btn w-full px-6 py-4 text-left flex items-center justify-between gap-4 bg-parchment/50 hover:bg-parchment transition">
+              <span class="font-serif font-semibold text-ink">Q3：台灣精品香氛市場對照——Diptyque vs Jo Malone London / Aesop / Byredo</span>
+              <span class="accordion-icon text-xl text-brass transition-transform duration-300 rotate-45">+</span>
+            </button>
+            <div class="accordion-content open">
+              <div class="accordion-inner px-6 pb-6 pt-4 border-t border-hairline">
+                <p class="text-sm text-charcoal mb-4 leading-relaxed">
+                  在台灣一線百貨（如台北 101、信義微風與新光三越）中，四大精品香氛品牌各據山頭，但在視覺語彙、空間策略與客群切入點上呈現清晰分野：
+                </p>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr class="bg-ink text-paper">
+                        <th class="p-3 font-medium">比較維度</th>
+                        <th class="p-3 font-medium">Diptyque</th>
+                        <th class="p-3 font-medium">Jo Malone London</th>
+                        <th class="p-3 font-medium">Aesop</th>
+                        <th class="p-3 font-medium">Byredo</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-hairline">
+                      <tr class="bg-parchment/30">
+                        <td class="p-3 font-medium text-ink">核心視覺風格</td>
+                        <td class="p-3 text-ink font-medium">巴黎黑白橢圓插畫、復古藝術感</td>
+                        <td class="p-3 text-charcoal">奶油黃與黑緞帶、英倫優雅禮盒</td>
+                        <td class="p-3 text-charcoal">琥珀藥瓶、極簡知性排版</td>
+                        <td class="p-3 text-charcoal">極簡白標黑蓋、北歐前衛時尚</td>
+                      </tr>
+                      <tr>
+                        <td class="p-3 font-medium text-ink">門市空間策略</td>
+                        <td class="p-3 text-ink font-medium">一店一景，巴黎公寓揉合在地工藝</td>
+                        <td class="p-3 text-charcoal">高度一致的英倫沙龍與品香吧台</td>
+                        <td class="p-3 text-charcoal">極致建築感一店一景，強調水槽體驗</td>
+                        <td class="p-3 text-charcoal">摩登藝廊風，金屬與石材冷調對比</td>
+                      </tr>
+                      <tr class="bg-parchment/30">
+                        <td class="p-3 font-medium text-ink">敘事溝通重點</td>
+                        <td class="p-3 text-ink font-medium">旅行記憶、雙面插畫與居家儀式</td>
+                        <td class="p-3 text-charcoal">香氛揉合（Scent Pairing）與送禮</td>
+                        <td class="p-3 text-charcoal">文學哲學、植物成分與生活態度</td>
+                        <td class="p-3 text-charcoal">創辦人記憶、當代文化與潮流跨界</td>
+                      </tr>
+                      <tr>
+                        <td class="p-3 font-medium text-ink">台灣客群切入點</td>
+                        <td class="p-3 text-ink font-medium">重視品味細節的香氛與居家美學藏家</td>
+                        <td class="p-3 text-charcoal">精品香氛入門首選與節慶贈禮大宗</td>
+                        <td class="p-3 text-charcoal">由手部/居家洗沐切入的質感生活族</td>
+                        <td class="p-3 text-charcoal">追求高辨識度與潮流態度的年輕菁英</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-ink text-paper py-12 border-t border-ink">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <div class="font-display text-2xl tracking-wider">Diptyque Paris · Retail Case Study</div>
+        <p class="text-xs text-paper/70 mt-2 max-w-2xl leading-relaxed">
+          資料口徑與聲明：本互動網頁綜合整理 Diptyque 公開品牌歷史、2025–2026 年產品與永續更新資訊及體驗型零售管理框架，專為品牌美學展示與商業個案分析而設計，非品牌官方網站。
+        </p>
+      </div>
+      <div class="text-xs text-paper/60 shrink-0">
+        © 2026 Interactive Retail Case Study
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. MOBILE NAVIGATION TOGGLE
+    // =========================================================================
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // =========================================================================
+    // 2. SECTION 01: INTERACTIVE TIMELINE
+    // =========================================================================
+    const timelineData = [
+      {
+        year: '1961',
+        title: '聖日耳曼大道 34 號藝廊起家',
+        tag: 'ORIGIN',
+        desc: '畫家 Desmond Knox-Leet、室內設計師 Christiane Gautrot 與劇場佈景師 Yves Coueslant 在巴黎左岸開設選物藝廊，販售自製印花布料與環遊世界蒐羅的奇珍異寶。',
+      },
+      {
+        year: '1963',
+        title: '首批三款香氛蠟燭問世',
+        tag: 'INNOVATION',
+        desc: '推出山楂（Aubépine）、肉桂（Cannelle）與茶樹（Thé）三款香氛蠟燭，將純粹植物氣息裝入簡約玻璃杯，開創當代高端居家香氛品類先河。',
+      },
+      {
+        year: '1968',
+        title: '首支無性別淡香水 L’Eau 誕生',
+        tag: 'MILESTONE',
+        desc: '以 16 世紀百花香配方為靈感推出《L’Eau 永恆之水》，率先打破傳統香水嚴格區分男女的框架，確立 Diptyque 無性別沙龍香氛的先驅地位。',
+      },
+      {
+        year: '2005',
+        title: '資本注入與全球化擴張',
+        tag: 'EXPANSION',
+        desc: '由 Manzanita Capital 收購後啟動全球精品化佈局，進軍倫敦、東京與台北等一線城市，同時嚴格保留獨立調香創作與「一店一景」空間準則。',
+      },
+      {
+        year: '2024–25',
+        title: 'Maison Diptyque 與台北 101 旗艦落成',
+        tag: 'EXPERIENCE',
+        desc: '巴黎 Rue Duphot 與倫敦 New Bond Street 兩大文化宅邸「Maison Diptyque」相繼開幕，台灣同步迎來台北 101 形象旗艦店，深化藝廊策展體驗。',
+      },
+      {
+        year: '2026',
+        title: '經典蠟燭煥新與 Paperfoam 永續補充裝',
+        tag: 'SUSTAINABILITY',
+        desc: '攜手設計師 Julie Richoz 將經典燭杯減重 10% 並升級浮雕標籤，新增咖啡、黑芝麻、紫蘇等植物香調；同年秋季首推減碳約 24% 的 Paperfoam 蠟燭補充裝。',
+      },
+    ];
+
+    const timelineBtnsEl = document.getElementById('timeline-buttons');
+    const timelineDetailEl = document.getElementById('timeline-detail');
+    const timelineBadgeEl = document.getElementById('timeline-badge');
+
+    function renderTimeline(activeIdx) {
+      timelineBtnsEl.innerHTML = '';
+      timelineData.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        const isActive = idx === activeIdx;
+        btn.className = `py-2.5 px-2 text-xs sm:text-sm font-display font-semibold tracking-wider rounded border transition ${
+          isActive
+            ? 'bg-ink text-paper border-ink shadow-sm'
+            : 'bg-paper text-charcoal border-hairline hover:border-ink hover:text-ink'
+        }`;
+        btn.textContent = item.year;
+        btn.onclick = () => renderTimeline(idx);
+        timelineBtnsEl.appendChild(btn);
+      });
+
+      const current = timelineData[activeIdx];
+      timelineBadgeEl.textContent = `STEP ${activeIdx + 1} / ${timelineData.length}`;
+      timelineDetailEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3 mb-2">
+          <span class="font-display text-3xl font-semibold text-ink">${current.year}</span>
+          <span class="text-[10px] tracking-[0.2em] px-2.5 py-0.5 bg-paper border border-hairline rounded-full text-brass uppercase">${current.tag}</span>
+        </div>
+        <h4 class="font-serif text-lg font-semibold text-ink mb-2">${current.title}</h4>
+        <p class="text-sm text-charcoal leading-relaxed">${current.desc}</p>
+      `;
+    }
+    renderTimeline(0);
+
+    // =========================================================================
+    // 3. SECTION 02: LEAFLET INTERACTIVE MAP
+    // =========================================================================
+    const storesData = [
+      {
+        id: 'paris-34',
+        name: '巴黎聖日耳曼大道 34 號創始店',
+        category: 'global',
+        categoryLabel: '全球指標旗艦',
+        lat: 48.8505,
+        lng: 2.3522,
+        address: '34 Boulevard Saint-Germain, 75005 Paris, France',
+        highlight: '1961 年品牌起點，保留經典雙櫥窗格局與左岸藝廊原始木作靈魂。',
+      },
+      {
+        id: 'maison-paris',
+        name: '巴黎 Maison Diptyque Rue Duphot',
+        category: 'global',
+        categoryLabel: '全球指標旗艦',
+        lat: 48.8693,
+        lng: 2.3262,
+        address: '7 Rue Duphot, 75001 Paris, France',
+        highlight: '逾 400 平方米巴黎文化宅邸，結合藝廊策展空間、客製香氛室與居家選物。',
+      },
+      {
+        id: 'maison-london',
+        name: '倫敦 Maison Diptyque New Bond St',
+        category: 'global',
+        categoryLabel: '全球指標旗艦',
+        lat: 51.5122,
+        lng: -0.1434,
+        address: '107 New Bond Street, London W1S 1ED, UK',
+        highlight: '揉合英式建築工藝與法式折衷美學，設有專屬諮詢客廳與香水填充吧。',
+      },
+      {
+        id: 'tokyo-aoyama',
+        name: '東京青山旗艦店',
+        category: 'global',
+        categoryLabel: '全球指標旗艦',
+        lat: 35.6644,
+        lng: 139.7131,
+        address: '5-7-21 Minami-Aoyama, Minato-ku, Tokyo, Japan',
+        highlight: '以日式障子光影與法式大理石對話，呈現靜謐優雅的亞洲旗艦風貌。',
+      },
+      {
+        id: 'taipei-101',
+        name: '台北 101 形象旗艦店',
+        category: 'tw-boutique',
+        categoryLabel: '台灣形象旗艦/專門店',
+        lat: 25.0339,
+        lng: 121.5645,
+        address: '台北市信義區市府路 45 號 1 樓（台北 101 購物中心）',
+        highlight: '台灣最具代表性的巴黎公寓式形象旗艦店，完整呈現全系列香氛、家飾與客製禮贈服務。',
+      },
+      {
+        id: 'taipei-breeze',
+        name: '台北微風信義專門店',
+        category: 'tw-boutique',
+        categoryLabel: '台灣形象旗艦/專門店',
+        lat: 25.0408,
+        lng: 121.5670,
+        address: '台北市信義區忠孝東路五段 68 號 2 樓',
+        highlight: '信義核心精品香氛聚落重點專門店，具備高聳經典黑白蠟燭牆。',
+      },
+      {
+        id: 'taipei-sogo',
+        name: '台北 SOGO 復興館專櫃',
+        category: 'tw-boutique',
+        categoryLabel: '台灣形象旗艦/專門店',
+        lat: 25.0410,
+        lng: 121.5435,
+        address: '台北市大安區忠孝東路三段 300 號 B1',
+        highlight: '東區捷運共構高流量精品櫃位，主打快速試香與高頻禮贈需求。',
+      },
+      {
+        id: 'taichung-skm',
+        name: '台中新光三越中港店專門店',
+        category: 'tw-boutique',
+        categoryLabel: '台灣形象旗艦/專門店',
+        lat: 24.1648,
+        lng: 120.6435,
+        address: '台中市西屯區台灣大道三段 301 號 2 樓',
+        highlight: '中台灣核心精品據點，以溫潤木作與拱門線條打造寬敞試香場域。',
+      },
+      {
+        id: 'kaohsiung-arena',
+        name: '高雄漢神巨蛋專門店',
+        category: 'tw-boutique',
+        categoryLabel: '台灣形象旗艦/專門店',
+        lat: 22.6696,
+        lng: 120.3022,
+        address: '高雄市左營區博愛二路 777 號 2 樓',
+        highlight: '南台灣指標專門店，服務高雄與南部地區的深度香氛愛好者。',
+      },
+      {
+        id: 'taipei-1010-daan',
+        name: '10/10 APOTHECARY 台北大安旗艦',
+        category: 'tw-select',
+        categoryLabel: '台灣 10/10 選物專櫃',
+        lat: 25.0398,
+        lng: 121.5498,
+        address: '台北市大安區大安路一段 138 號',
+        highlight: '台灣代理商 10/10 集團代表選物空間，適合跨品牌比較與深度香氛諮詢。',
+      },
+    ];
+
+    let mapInstance = null;
+    let mapMarkers = [];
+    let currentFilter = 'all';
+
+    function createCustomMarkerIcon(category) {
+      const color = category === 'global' ? '#141414' : category === 'tw-boutique' ? '#9C8253' : '#2C3E35';
+      return L.divIcon({
+        className: 'custom-diptyque-pin',
+        html: `<div style="width:18px;height:22px;border-radius:50%;background:${color};border:2px solid #FAF8F4;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>`,
+        iconSize: [18, 22],
+        iconAnchor: [9, 11],
+      });
+    }
+
+    function renderActiveStoreCard(store) {
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.name + ' ' + store.address)}`;
+      document.getElementById('active-store-card').innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[10px] tracking-widest uppercase px-2.5 py-0.5 bg-parchment border border-hairline rounded-full text-brass font-medium">${store.categoryLabel}</span>
+        </div>
+        <h4 class="font-serif text-lg font-semibold text-ink">${store.name}</h4>
+        <p class="text-xs text-charcoal mt-1">${store.address}</p>
+        <p class="text-xs text-ink/90 mt-3 leading-relaxed bg-parchment/60 p-3 rounded border border-hairline">${store.highlight}</p>
+        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-3 text-xs font-medium text-ink underline underline-offset-4 hover:text-brass transition">
+          於 Google Maps 查看實景位置 ↗
+        </a>
+      `;
+    }
+
+    function renderStoreListAndMarkers(filter) {
+      currentFilter = filter;
+      const filtered = filter === 'all' ? storesData : storesData.filter((s) => s.category === filter);
+
+      // Update count
+      document.getElementById('store-count-label').textContent = `顯示 ${filtered.length} 處`;
+
+      // Clear old markers
+      mapMarkers.forEach((m) => mapInstance.removeLayer(m));
+      mapMarkers = [];
+
+      // Populate list & markers
+      const listEl = document.getElementById('store-list');
+      listEl.innerHTML = '';
+
+      filtered.forEach((store, idx) => {
+        // Marker
+        const marker = L.marker([store.lat, store.lng], { icon: createCustomMarkerIcon(store.category) }).addTo(mapInstance);
+        marker.bindPopup(`<strong>${store.name}</strong><br/><span style="font-size:11px;color:#4A4844;">${store.categoryLabel}</span>`);
+        marker.on('click', () => {
+          renderActiveStoreCard(store);
+        });
+        mapMarkers.push(marker);
+
+        // List item
+        const item = document.createElement('button');
+        item.className = 'w-full text-left px-4 py-3 hover:bg-parchment/70 transition flex items-start justify-between gap-2';
+        item.innerHTML = `
+          <div>
+            <div class="text-xs font-medium text-ink">${store.name}</div>
+            <div class="text-[11px] text-charcoal mt-0.5">${store.categoryLabel}</div>
+          </div>
+          <span class="text-xs text-brass shrink-0">定位 →</span>
+        `;
+        item.onclick = () => {
+          mapInstance.flyTo([store.lat, store.lng], store.category === 'global' ? 14 : 15, { duration: 1.1 });
+          marker.openPopup();
+          renderActiveStoreCard(store);
+        };
+        listEl.appendChild(item);
+
+        if (idx === 0) {
+          renderActiveStoreCard(store);
+        }
+      });
+    }
+
+    window.setMapView = function (mode) {
+      if (!mapInstance) return;
+      if (mode === 'global') {
+        mapInstance.flyTo([36, 65], 2.5, { duration: 1.2 });
+      } else if (mode === 'taiwan') {
+        mapInstance.flyTo([23.85, 120.95], 7.5, { duration: 1.2 });
+      } else if (mode === 'taipei') {
+        mapInstance.flyTo([25.038, 121.558], 14, { duration: 1.2 });
+      }
+    };
+
+    function initMap() {
+      try {
+        mapInstance = L.map('diptyque-map', {
+          center: [24.2, 121.0],
+          zoom: 7,
+          scrollWheelZoom: false,
+        });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 19,
+        }).addTo(mapInstance);
+
+        renderStoreListAndMarkers('all');
+
+        // Filter button events
+        document.querySelectorAll('.map-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.map-filter-btn').forEach((b) => {
+              b.classList.remove('bg-ink', 'text-paper', 'border-ink');
+              b.classList.add('bg-paper', 'text-charcoal', 'border-hairline');
+            });
+            btn.classList.remove('bg-paper', 'text-charcoal', 'border-hairline');
+            btn.classList.add('bg-ink', 'text-paper', 'border-ink');
+            renderStoreListAndMarkers(btn.dataset.filter);
+          });
+        });
+
+        setTimeout(() => mapInstance.invalidateSize(), 400);
+      } catch (err) {
+        console.error('Map init error:', err);
+      }
+    }
+
+    // =========================================================================
+    // 4. SECTION 03 PART A: ONE STORE ONE AESTHETIC TABS
+    // =========================================================================
+    const boutiquesData = [
+      {
+        code: 'PARIS 34',
+        title: '巴黎聖日耳曼大道 34 號創始店',
+        theme: '左岸藝術家古董書房與原初雙櫥窗',
+        materials: '深色胡桃木書櫃、法式老磁磚、手繪織品與創辦人原版畫作',
+        experience: '完整保留 1961 年起家格局，體驗最純粹的「雙聯畫」空間語彙。',
+      },
+      {
+        code: 'MAISON PARIS',
+        title: '巴黎 Maison Diptyque（Rue Duphot）',
+        theme: '巴黎奧斯曼文化宅邸 × 藝廊策展空間',
+        materials: '魚骨拼橡木地板、手工石膏浮雕、訂製大理石壁爐與當代藝術家雕塑',
+        experience: '二樓設有私密香氛諮詢沙龍與期間限定藝展，重新定義精品旗艦店。',
+      },
+      {
+        code: 'LONDON',
+        title: '倫敦 Maison Diptyque（New Bond St）',
+        theme: '英倫喬治亞建築 × 法式折衷客廳',
+        materials: '英式手工窯燒磚、黃銅拱門框、彩色玻璃與古董家具選物',
+        experience: '提供專屬客製禮贈、香水現場填充服務與靜謐圖書閱讀角。',
+      },
+      {
+        code: 'TAIPEI 101',
+        title: '台北 101 形象旗艦店',
+        theme: '巴黎公寓光影 × 台灣溫潤工藝對話',
+        materials: '象牙白奧斯曼線板、卡拉拉大理石諮詢吧台、溫潤木作與訂製陶藝裝飾',
+        experience: '全台最齊全的居家家飾、吹製玻璃燭罩與專屬試香諮詢服務。',
+      },
+      {
+        code: 'TOKYO AOYAMA',
+        title: '東京青山旗艦店',
+        theme: '日式枯山水留白 × 巴黎左岸美學',
+        materials: '天然淺色石材、格柵光影、極簡黑框拱門與柔和間接照明',
+        experience: '在表參道鬧區中營造極致靜謐的感官避風港，凸顯植物圖鑑香調層次。',
+      },
+    ];
+
+    const boutiqueTabsEl = document.getElementById('boutique-tabs');
+    const boutiquePanelEl = document.getElementById('boutique-panel');
+
+    function renderBoutiqueTab(activeIdx) {
+      boutiqueTabsEl.innerHTML = '';
+      boutiquesData.forEach((b, idx) => {
+        const btn = document.createElement('button');
+        const isActive = idx === activeIdx;
+        btn.className = `px-3 py-1.5 text-xs tracking-wider rounded border transition ${
+          isActive
+            ? 'bg-ink text-paper border-ink'
+            : 'bg-paper text-charcoal border-hairline hover:border-ink'
+        }`;
+        btn.textContent = b.code;
+        btn.onclick = () => renderBoutiqueTab(idx);
+        boutiqueTabsEl.appendChild(btn);
+      });
+
+      const curr = boutiquesData[activeIdx];
+      boutiquePanelEl.innerHTML = `
+        <div>
+          <div class="text-[11px] tracking-widest text-brass uppercase">空間主題</div>
+          <div class="font-serif font-semibold text-ink mt-1">${curr.title}</div>
+          <p class="text-xs text-charcoal mt-1.5 leading-relaxed">${curr.theme}</p>
+        </div>
+        <div>
+          <div class="text-[11px] tracking-widest text-brass uppercase">在地工藝與材質</div>
+          <p class="text-xs text-charcoal mt-2 leading-relaxed">${curr.materials}</p>
+        </div>
+        <div>
+          <div class="text-[11px] tracking-widest text-brass uppercase">代表體驗</div>
+          <p class="text-xs text-charcoal mt-2 leading-relaxed">${curr.experience}</p>
+        </div>
+      `;
+    }
+    renderBoutiqueTab(3); // Default highlight Taipei 101
+
+    // =========================================================================
+    // 5. SECTION 03 PART C: THREE.JS 3D FLAGSHIP BOUTIQUE CUTAWAY MODEL
+    // =========================================================================
+    const cameraPresets = [
+      {
+        id: 'overview',
+        label: '🌐 全景鳥瞰',
+        title: '全景鳥瞰：巴黎公寓式空間格局',
+        narration:
+          '歡迎蒞臨 Diptyque 形象旗艦店。我們以巴黎奧斯曼公寓為靈感，從入口藝術櫥窗、高聳的黑白蠟燭圖鑑牆，到中央卡拉拉大理石試香吧台與客製包裝區，邀請您放慢腳步，展開一場五感漫遊。',
+        pos: { x: 11.5, y: 9.5, z: 12.5 },
+        target: { x: 0, y: 1.5, z: 0 },
+        markerPos: null,
+      },
+      {
+        id: 'window',
+        label: '① 藝術櫥窗與拱門',
+        title: '① 藝術櫥窗與黑框拱門入口',
+        narration:
+          '入口致敬 1961 年聖日耳曼大道 34 號的對稱雙櫥窗，以俐落黑框拱門與季節性植物藝術裝置，在顧客踏入前即建立鮮明的巴黎藝廊第一印象。',
+        pos: { x: 6.5, y: 3.8, z: 10.5 },
+        target: { x: 0, y: 2.2, z: 4.5 },
+        markerPos: { x: 0, y: 3.2, z: 4.8 },
+      },
+      {
+        id: 'candle-wall',
+        label: '② 黑白蠟燭圖鑑牆',
+        title: '② 高聳黑白蠟燭圖鑑牆',
+        narration:
+          '整面拱形層架依香調家族陳列超過 50 款經典香氛蠟燭，搭配 2700K 暖色焦點燈，凸顯黑白橢圓標籤與玻璃燭杯的通透光影，是門市最具辨識度的視覺核心。',
+        pos: { x: 2.0, y: 4.2, z: 5.5 },
+        target: { x: -4.2, y: 2.6, z: -3.2 },
+        markerPos: { x: -4.2, y: 3.4, z: -3.4 },
+      },
+      {
+        id: 'marble-table',
+        label: '③ 大理石試香吧台',
+        title: '③ 中央卡拉拉大理石試香吧台',
+        narration:
+          '打破傳統百貨櫃台的距離感，顧問在溫潤的大理石圓桌旁，以陶瓷聞香罩與旅途故事引導顧客探索無性別香水，享受如好友作客般的從容交流。',
+        pos: { x: 4.8, y: 4.0, z: 4.8 },
+        target: { x: 0.2, y: 1.4, z: 0.4 },
+        markerPos: { x: 0.2, y: 2.2, z: 0.4 },
+      },
+      {
+        id: 'decor-niche',
+        label: '④ 家飾與吹製玻璃區',
+        title: '④ 居家美學與手工吹製玻璃區',
+        narration:
+          '展示品牌最頂級的手工吹製玻璃燭罩、旋轉燭罩與陶瓷擴香器，拉高整體店格與收藏價值，讓香氛自然融入客廳與書房的日常風景。',
+        pos: { x: -2.0, y: 3.8, z: 5.2 },
+        target: { x: 4.5, y: 2.2, z: -2.5 },
+        markerPos: { x: 4.6, y: 3.0, z: -2.5 },
+      },
+      {
+        id: 'gift-counter',
+        label: '⑤ 客製包裝與補充吧',
+        title: '⑤ 客製彩紙包裝與永續補充吧',
+        narration:
+          '結帳區化身為藝術工作室：顧問為您挑選專屬色調的彩色薄紙與棉質緞帶，並提供指定香水現場填充（Refill）與 2026 永續蠟燭補充裝諮詢。',
+        pos: { x: -4.8, y: 4.2, z: 6.5 },
+        target: { x: 3.6, y: 1.6, z: 2.8 },
+        markerPos: { x: 3.8, y: 2.5, z: 2.8 },
+      },
+    ];
+
+    let speechEnabled = false;
+    let currentNarrationText = cameraPresets[0].narration;
+
+    function speakNarration(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        utter.rate = 0.96;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('Speech synthesis unavailable:', e);
+      }
+    }
+
+    document.getElementById('btn-speech-toggle').addEventListener('click', (e) => {
+      speechEnabled = !speechEnabled;
+      e.target.textContent = speechEnabled ? '🔊 語音導覽：開' : '🔊 語音導覽：關';
+      if (!speechEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    document.getElementById('btn-speech-play').addEventListener('click', () => {
+      speakNarration(currentNarrationText);
+    });
+
+    function initThreeScene() {
+      try {
+        const wrapper = document.getElementById('three-wrapper');
+        const canvas = document.getElementById('three-canvas');
+        const markersContainer = document.getElementById('three-markers');
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xede9e1);
+
+        const camera = new THREE.PerspectiveCamera(40, wrapper.clientWidth / wrapper.clientHeight, 0.1, 100);
+        camera.position.set(11.5, 9.5, 12.5);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // Lighting (Warm Parisian Salon 2700K vibe)
+        const ambientLight = new THREE.AmbientLight(0xfffaf0, 0.72);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfff4e0, 0.75);
+        dirLight.position.set(8, 14, 10);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        scene.add(dirLight);
+
+        const warmPoint1 = new THREE.PointLight(0xffcf87, 0.65, 12);
+        warmPoint1.position.set(-4.0, 3.6, -2.5);
+        scene.add(warmPoint1);
+
+        const warmPoint2 = new THREE.PointLight(0xffd9a0, 0.5, 10);
+        warmPoint2.position.set(4.0, 3.2, 2.0);
+        scene.add(warmPoint2);
+
+        // Procedurally generated Herringbone Oak Floor Texture
+        const floorCanvas = document.createElement('canvas');
+        floorCanvas.width = 256;
+        floorCanvas.height = 256;
+        const fctx = floorCanvas.getContext('2d');
+        fctx.fillStyle = '#D7C5AC';
+        fctx.fillRect(0, 0, 256, 256);
+        fctx.strokeStyle = '#BFA98B';
+        fctx.lineWidth = 2;
+        for (let y = 0; y < 256; y += 32) {
+          for (let x = 0; x < 256; x += 32) {
+            fctx.strokeRect(x, y, 32, 16);
+            fctx.strokeRect(x + 16, y + 16, 32, 16);
+          }
+        }
+        const floorTex = new THREE.CanvasTexture(floorCanvas);
+        floorTex.wrapS = THREE.RepeatWrapping;
+        floorTex.wrapT = THREE.RepeatWrapping;
+        floorTex.repeat.set(4, 4);
+
+        // Materials
+        const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.65 });
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0xfaf8f4, roughness: 0.85 });
+        const moldingMat = new THREE.MeshStandardMaterial({ color: 0xe6e0d5, roughness: 0.7 });
+        const inkMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.4 });
+        const brassMat = new THREE.MeshStandardMaterial({ color: 0x9c8253, metalness: 0.65, roughness: 0.3 });
+        const marbleMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.25 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, roughness: 0.1 });
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0xffd27d });
+
+        // Root boutique group
+        const boutique = new THREE.Group();
+        scene.add(boutique);
+
+        // 1. Floor Base
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.35, 10), floorMat);
+        floor.position.y = -0.175;
+        floor.receiveShadow = true;
+        boutique.add(floor);
+
+        // 2. Back & Left Ivory Plaster Walls (Cutaway style)
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(12, 5.2, 0.3), wallMat);
+        backWall.position.set(0, 2.6, -4.85);
+        backWall.receiveShadow = true;
+        boutique.add(backWall);
+
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 10), wallMat);
+        leftWall.position.set(-5.85, 2.6, 0);
+        leftWall.receiveShadow = true;
+        boutique.add(leftWall);
+
+        // Haussmann Wall Molding Trim
+        const topTrimBack = new THREE.Mesh(new THREE.BoxGeometry(12, 0.22, 0.42), moldingMat);
+        topTrimBack.position.set(0, 5.1, -4.82);
+        boutique.add(topTrimBack);
+
+        const topTrimLeft = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 10), moldingMat);
+        topTrimLeft.position.set(-5.82, 5.1, 0);
+        boutique.add(topTrimLeft);
+
+        // 3. Front Arched Black-Framed Storefront Window (Cutaway low frame)
+        const frameLeft = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.4, 0.18), inkMat);
+        frameLeft.position.set(-2.2, 2.2, 4.8);
+        boutique.add(frameLeft);
+
+        const frameRight = new THREE.Mesh(new THREE.BoxGeometry(0.18, 4.4, 0.18), inkMat);
+        frameRight.position.set(2.2, 2.2, 4.8);
+        boutique.add(frameRight);
+
+        const frameTop = new THREE.Mesh(new THREE.BoxGeometry(4.58, 0.2, 0.18), inkMat);
+        frameTop.position.set(0, 4.4, 4.8);
+        boutique.add(frameTop);
+
+        // Brass oval plaque above entrance
+        const plaque = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 24), brassMat);
+        plaque.rotation.x = Math.PI / 2;
+        plaque.scale.set(1.5, 1, 0.9);
+        plaque.position.set(0, 4.0, 4.85);
+        boutique.add(plaque);
+
+        // 4. Tall Black-and-White Candle Wall (Back-Left)
+        const candleWallFrame = new THREE.Mesh(new THREE.BoxGeometry(4.8, 4.2, 0.55), inkMat);
+        candleWallFrame.position.set(-3.2, 2.1, -4.4);
+        candleWallFrame.castShadow = true;
+        boutique.add(candleWallFrame);
+
+        for (let row = 0; row < 4; row++) {
+          const shelfY = 0.8 + row * 0.9;
+          const shelf = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 0.52), wallMat);
+          shelf.position.set(-3.2, shelfY, -4.35);
+          boutique.add(shelf);
+
+          for (let col = 0; col < 6; col++) {
+            const cx = -4.95 + col * 0.7;
+            const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.34, 14), wallMat);
+            candle.position.set(cx, shelfY + 0.21, -4.25);
+            boutique.add(candle);
+
+            // Signature black oval label band
+            const label = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.155, 0.14, 14), inkMat);
+            label.position.set(cx, shelfY + 0.21, -4.25);
+            boutique.add(label);
+
+            // Warm glowing dot on top row
+            if (row === 3 && col % 2 === 0) {
+              const flame = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), flameMat);
+              flame.position.set(cx, shelfY + 0.44, -4.25);
+              boutique.add(flame);
+            }
+          }
+        }
+
+        // 5. Central Carrara Marble Consultation Table
+        const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.75, 1.0, 20), inkMat);
+        tableBase.position.set(0.2, 0.5, 0.4);
+        tableBase.castShadow = true;
+        boutique.add(tableBase);
+
+        const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.14, 32), marbleMat);
+        tableTop.position.set(0.2, 1.07, 0.4);
+        tableTop.castShadow = true;
+        tableTop.receiveShadow = true;
+        boutique.add(tableTop);
+
+        // Perfume bottles & ceramic scent bells on table
+        for (let i = 0; i < 6; i++) {
+          const angle = (i / 6) * Math.PI * 2;
+          const bx = 0.2 + Math.cos(angle) * 0.95;
+          const bz = 0.4 + Math.sin(angle) * 0.95;
+          const bottle = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.38, 0.12), i % 2 === 0 ? inkMat : glassMat);
+          bottle.position.set(bx, 1.33, bz);
+          bottle.rotation.y = -angle;
+          boutique.add(bottle);
+        }
+        // Center floral brass vase
+        const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.55, 16), brassMat);
+        vase.position.set(0.2, 1.4, 0.4);
+        boutique.add(vase);
+
+        // 6. Home Decor & Glass Cloche Niche (Back-Right)
+        const nichePedestal = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.1, 1.1), marbleMat);
+        nichePedestal.position.set(3.8, 0.55, -3.9);
+        nichePedestal.castShadow = true;
+        boutique.add(nichePedestal);
+
+        for (let i = 0; i < 3; i++) {
+          const gx = 2.9 + i * 0.9;
+          const cloche = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.65, 18), glassMat);
+          cloche.position.set(gx, 1.42, -3.9);
+          boutique.add(cloche);
+          const innerCandle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.3, 12), brassMat);
+          innerCandle.position.set(gx, 1.25, -3.9);
+          boutique.add(innerCandle);
+        }
+
+        // 7. Custom Ribbon Gift-Wrapping & Refill Counter (Front-Right)
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.15, 1.0), inkMat);
+        counter.position.set(3.8, 0.575, 2.6);
+        counter.castShadow = true;
+        boutique.add(counter);
+
+        const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.1, 1.1), marbleMat);
+        counterTop.position.set(3.8, 1.2, 2.6);
+        boutique.add(counterTop);
+
+        // Gift boxes stacked
+        const box1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.55), wallMat);
+        box1.position.set(3.2, 1.41, 2.6);
+        boutique.add(box1);
+        const box2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.26, 0.42), brassMat);
+        box2.position.set(4.3, 1.38, 2.6);
+        boutique.add(box2);
+
+        // Brass Wall Sconces
+        [-4.5, -1.5, 2.2].forEach((sx) => {
+          const sconce = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), flameMat);
+          sconce.position.set(sx, 4.2, -4.6);
+          boutique.add(sconce);
+        });
+
+        // Camera State & Smooth Lerp
+        let desiredPos = new THREE.Vector3(11.5, 9.5, 12.5);
+        let desiredTarget = new THREE.Vector3(0, 1.5, 0);
+        let currentTarget = new THREE.Vector3(0, 1.5, 0);
+        let autoRotate = true;
+        let isDragging = false;
+        let prevPointer = { x: 0, y: 0 };
+
+        // Spherical orbit helper for drag
+        function rotateCameraByDelta(dx, dy) {
+          const offset = desiredPos.clone().sub(desiredTarget);
+          const spherical = new THREE.Spherical().setFromVector3(offset);
+          spherical.theta -= dx * 0.008;
+          spherical.phi = Math.max(0.25, Math.min(Math.PI / 2 - 0.08, spherical.phi - dy * 0.008));
+          offset.setFromSpherical(spherical);
+          desiredPos.copy(desiredTarget).add(offset);
+        }
+
+        function zoomCamera(factor) {
+          const offset = desiredPos.clone().sub(desiredTarget);
+          const len = offset.length();
+          const newLen = Math.max(5.0, Math.min(22.0, len * factor));
+          offset.setLength(newLen);
+          desiredPos.copy(desiredTarget).add(offset);
+        }
+
+        // Mouse & Touch Events
+        canvas.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          autoRotate = false;
+          document.getElementById('btn-autorotate').textContent = '恢復自動旋轉';
+          prevPointer = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('mouseup', () => (isDragging = false));
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          rotateCameraByDelta(e.clientX - prevPointer.x, e.clientY - prevPointer.y);
+          prevPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        canvas.addEventListener(
+          'touchstart',
+          (e) => {
+            if (e.touches.length === 1) {
+              isDragging = true;
+              autoRotate = false;
+              document.getElementById('btn-autorotate').textContent = '恢復自動旋轉';
+              prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }
+          },
+          { passive: true }
+        );
+        canvas.addEventListener('touchend', () => (isDragging = false));
+        canvas.addEventListener(
+          'touchmove',
+          (e) => {
+            if (!isDragging || e.touches.length !== 1) return;
+            rotateCameraByDelta(e.touches[0].clientX - prevPointer.x, e.touches[0].clientY - prevPointer.y);
+            prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          },
+          { passive: true }
+        );
+
+        canvas.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            zoomCamera(e.deltaY > 0 ? 1.08 : 0.92);
+          },
+          { passive: false }
+        );
+
+        // Top Bar Controls
+        document.getElementById('btn-zoom-in').onclick = () => zoomCamera(0.85);
+        document.getElementById('btn-zoom-out').onclick = () => zoomCamera(1.18);
+        document.getElementById('btn-autorotate').onclick = (e) => {
+          autoRotate = !autoRotate;
+          e.target.textContent = autoRotate ? '暫停自動旋轉' : '恢復自動旋轉';
+        };
+        document.getElementById('btn-reset-3d').onclick = () => selectCameraPreset(0);
+
+        // Render Preset Buttons & 3D Floating Markers
+        const presetsContainer = document.getElementById('camera-presets');
+        const markerElements = [];
+
+        function selectCameraPreset(idx) {
+          const p = cameraPresets[idx];
+          desiredPos.set(p.pos.x, p.pos.y, p.pos.z);
+          desiredTarget.set(p.target.x, p.target.y, p.target.z);
+          autoRotate = idx === 0;
+          document.getElementById('btn-autorotate').textContent = autoRotate ? '暫停自動旋轉' : '恢復自動旋轉';
+
+          // Update UI buttons
+          document.querySelectorAll('.preset-btn').forEach((b, i) => {
+            if (i === idx) {
+              b.classList.add('bg-ink', 'text-paper', 'border-ink');
+              b.classList.remove('bg-paper', 'text-charcoal', 'border-hairline');
+            } else {
+              b.classList.remove('bg-ink', 'text-paper', 'border-ink');
+              b.classList.add('bg-paper', 'text-charcoal', 'border-hairline');
+            }
+          });
+
+          // Update Concierge Narration
+          document.getElementById('concierge-zone-title').textContent = p.title;
+          document.getElementById('concierge-text').textContent = p.narration;
+          currentNarrationText = p.narration;
+          if (speechEnabled) {
+            speakNarration(p.narration);
+          }
+        }
+
+        cameraPresets.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.className = `preset-btn px-3 py-1.5 text-xs rounded border transition ${
+            idx === 0 ? 'bg-ink text-paper border-ink' : 'bg-paper text-charcoal border-hairline hover:border-ink'
+          }`;
+          btn.textContent = p.label;
+          btn.onclick = () => selectCameraPreset(idx);
+          presetsContainer.appendChild(btn);
+
+          if (p.markerPos) {
+            const mEl = document.createElement('button');
+            mEl.className =
+              'marker-3d w-7 h-7 rounded-full bg-ink text-paper border border-paper text-xs font-serif flex items-center justify-center shadow-md hover:bg-brass';
+            mEl.textContent = idx;
+            mEl.title = p.title;
+            mEl.onclick = () => selectCameraPreset(idx);
+            markersContainer.appendChild(mEl);
+            markerElements.push({ el: mEl, pos: new THREE.Vector3(p.markerPos.x, p.markerPos.y, p.markerPos.z) });
+          }
+        });
+
+        // Resize Handler
+        function handleResize() {
+          const w = wrapper.clientWidth;
+          const h = wrapper.clientHeight;
+          if (w === 0 || h === 0) return;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        window.addEventListener('resize', handleResize);
+
+        // Animation Loop
+        function animate() {
+          requestAnimationFrame(animate);
+          if (autoRotate && !isDragging) {
+            rotateCameraByDelta(0.32, 0);
+          }
+
+          camera.position.lerp(desiredPos, 0.06);
+          currentTarget.lerp(desiredTarget, 0.06);
+          camera.lookAt(currentTarget);
+
+          // Update 3D projected markers
+          const w = wrapper.clientWidth;
+          const h = wrapper.clientHeight;
+          markerElements.forEach((m) => {
+            const projected = m.pos.clone().project(camera);
+            if (projected.z < 1) {
+              const x = (projected.x * 0.5 + 0.5) * w;
+              const y = (-projected.y * 0.5 + 0.5) * h;
+              m.el.style.left = `${x}px`;
+              m.el.style.top = `${y}px`;
+              m.el.style.opacity = '1';
+            } else {
+              m.el.style.opacity = '0';
+            }
+          });
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (err) {
+        console.error('Three.js init error:', err);
+      }
+    }
+
+    // =========================================================================
+    // 6. SECTION 04: 2x2 MERCHANDISING MATRIX
+    // =========================================================================
+    const matrixData = {
+      entry: {
+        badge: 'ENTRY & GIFTING LAYER',
+        title: '入門禮贈與高頻接觸層',
+        role: '降低首次接觸門檻，成為年輕客群與節慶送禮的首選入口。',
+        skus: '固體香膏、洗手露與身體護理、70g 迷你香氛蠟燭、車用擴香',
+        purpose: '以完整品牌包裝與高顏值體驗培養品牌認同，為後續升級香水與 190g 蠟燭鋪路。',
+      },
+      core: {
+        badge: 'CORE HERO & REPEAT LAYER',
+        title: '核心高回購主力層',
+        role: '支撐品牌營收與全球辨識度的中流砥柱，具備極高情感黏著與回購率。',
+        skus: 'Orphéon 爵夢、Fleur de Peau 肌膚之華、Tam Dao 譚道、Philosykos 希臘無花果、190g 經典蠟燭',
+        purpose: '透過經典香調與 2026 永續補充裝機制，將一次性購買轉化為長期生活習慣。',
+      },
+      collectible: {
+        badge: 'COLLECTIBLE & HALO LAYER',
+        title: '頂級收藏與店格門面層',
+        role: '拉升品牌溢價天花板，鞏固沙龍藝術香氛的頂級藏家地位。',
+        skus: 'Les Essences 頂級淡香精、Les Mondes 永續補充蠟燭、城市限定系列、手工吹製玻璃燭罩',
+        purpose: '創造稀缺話題與高客單價貢獻，讓旗艦店維持如藝廊般的高度尊榮感。',
+      },
+      forbidden: {
+        badge: '0% FORBIDDEN ZONE',
+        title: '0% 絕對禁區：低質感削價促銷',
+        role: '精品沙龍香氛最致命的陷阱——一旦陷入折扣戰，故事溢價將瞬間瓦解。',
+        skus: '清倉特賣、深度折扣禮盒、無差別免稅倒貨',
+        purpose: 'Diptyque 嚴守全球定價紀律，寧可投資於一店一景與客製包裝，也絕不以打折換取短期銷量。',
+      },
+    };
+
+    function renderMatrixDetail(key) {
+      const d = matrixData[key];
+      document.getElementById('matrix-detail').innerHTML = `
+        <div>
+          <div class="text-[11px] tracking-[0.22em] text-brass uppercase">${d.badge}</div>
+          <h3 class="font-serif text-2xl font-semibold text-paper mt-2">${d.title}</h3>
+          <p class="text-sm text-paper/80 mt-4 leading-relaxed">${d.role}</p>
+
+          <div class="mt-6 pt-5 border-t border-paper/15 space-y-4 text-xs">
+            <div>
+              <div class="text-brass tracking-widest uppercase mb-1">代表商品（SKUs）</div>
+              <div class="text-paper/90 leading-relaxed">${d.skus}</div>
+            </div>
+            <div>
+              <div class="text-brass tracking-widest uppercase mb-1">零售商業目的</div>
+              <div class="text-paper/90 leading-relaxed">${d.purpose}</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-paper/15 text-[11px] text-paper/60">
+          策略洞見：四個象限彼此分工，確保品牌在擴張期仍維持高毛利與高美學門檻。
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.matrix-quad').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.matrix-quad').forEach((b) => {
+          b.classList.remove('border-2', 'border-ink', 'bg-paper', 'shadow-sm');
+          b.classList.add('border', 'border-hairline');
+        });
+        btn.classList.remove('border-hairline');
+        btn.classList.add('border-2', 'border-ink', 'bg-paper', 'shadow-sm');
+        renderMatrixDetail(btn.dataset.quad);
+      });
+    });
+    renderMatrixDetail('core');
+
+    // =========================================================================
+    // 7. SECTION 05: COMMUNICATION TOGGLE & 3D FLIPPABLE OVAL LABEL
+    // =========================================================================
+    const commContent = {
+      diptyque: {
+        title: 'Diptyque 雙面敘事橢圓標籤',
+        points: [
+          '正面以標誌性躍動字體（Dancing Letters）呈現香氛名稱，展現手繪藝術感。',
+          '背面隱藏專屬黑白插畫，透過透明香水液體折射，宛如窺見一段私人記憶風景。',
+          '不需明星代言，顧客拿起瓶身翻轉欣賞的瞬間，即完成最深度的品牌溝通。',
+        ],
+      },
+      trad: {
+        title: '傳統精品香水明星廣告',
+        points: [
+          '依賴巨額影視製作費與好萊塢巨星形象，快速建立大眾記憶點。',
+          '瓶身設計多偏向標準化幾何Logo，故事主要存在於外部廣告而非產品本身。',
+          '面臨高額行銷成本壓力，較容易依賴檔期促銷與衍生款維持銷量。',
+        ],
+      },
+    };
+
+    function renderCommPanel(mode) {
+      const c = commContent[mode];
+      document.getElementById('comm-panel').innerHTML = `
+        <h4 class="font-serif font-semibold text-ink">${c.title}</h4>
+        <ul class="space-y-2 text-sm text-charcoal">
+          ${c.points.map((pt) => `<li class="flex gap-2"><span class="text-brass">✦</span><span>${pt}</span></li>`).join('')}
+        </ul>
+      `;
+    }
+    renderCommPanel('diptyque');
+
+    document.getElementById('comm-btn-diptyque').onclick = (e) => {
+      e.target.className = 'px-3.5 py-1.5 bg-ink text-paper transition';
+      document.getElementById('comm-btn-trad').className = 'px-3.5 py-1.5 bg-paper text-charcoal hover:text-ink transition';
+      renderCommPanel('diptyque');
+    };
+    document.getElementById('comm-btn-trad').onclick = (e) => {
+      e.target.className = 'px-3.5 py-1.5 bg-ink text-paper transition';
+      document.getElementById('comm-btn-diptyque').className = 'px-3.5 py-1.5 bg-paper text-charcoal hover:text-ink transition';
+      renderCommPanel('trad');
+    };
+
+    // 3D Oval Label Flip
+    const labelScents = {
+      orpheon: {
+        front: 'O R P<br/>H É O N',
+        subtitle: '巴黎左岸爵士俱樂部',
+        story: '向 1960 年代緊鄰聖日耳曼 34 號的 Orphéon 酒吧致敬：溫潤雪松木、氤氳雪茄煙霧、杜松子酒香與零陵香豆交織的微醺夜晚。',
+        notes: '杜松子 · 雪松 · 零陵香豆 · 茉莉',
+      },
+      philosykos: {
+        front: 'P H I L O<br/>S Y K O S',
+        subtitle: '希臘皮利翁山的無花果樹',
+        story: '記憶中穿過烈日下的希臘野無花果林：青翠葉片的清新、白色樹汁的溫潤，與陽光烘暖的木質氣息完整封存於瓶中。',
+        notes: '無花果葉 · 無花果樹汁 · 白雪松',
+      },
+    };
+
+    const flipCard = document.getElementById('oval-flip-card');
+    function toggleFlip() {
+      flipCard.classList.toggle('is-flipped');
+    }
+    flipCard.addEventListener('click', toggleFlip);
+    document.getElementById('btn-flip-label').addEventListener('click', toggleFlip);
+
+    function setLabelScent(key) {
+      const s = labelScents[key];
+      document.getElementById('label-front-title').innerHTML = s.front;
+      document.getElementById('label-back-subtitle').textContent = s.subtitle;
+      document.getElementById('label-back-story').textContent = s.story;
+      document.getElementById('label-back-notes').textContent = s.notes;
+    }
+
+    document.getElementById('label-select-orpheon').onclick = (e) => {
+      e.target.className = 'px-3 py-1 rounded-full border border-ink bg-ink text-paper transition';
+      document.getElementById('label-select-philosykos').className = 'px-3 py-1 rounded-full border border-hairline bg-paper text-charcoal hover:border-ink transition';
+      setLabelScent('orpheon');
+    };
+    document.getElementById('label-select-philosykos').onclick = (e) => {
+      e.target.className = 'px-3 py-1 rounded-full border border-ink bg-ink text-paper transition';
+      document.getElementById('label-select-orpheon').className = 'px-3 py-1 rounded-full border border-hairline bg-paper text-charcoal hover:border-ink transition';
+      setLabelScent('philosykos');
+    };
+
+    // =========================================================================
+    // 8. SECTION 07: CHECKLIST & ACCORDION
+    // =========================================================================
+    const checks = document.querySelectorAll('.retail-check');
+    const scoreEl = document.getElementById('checklist-score');
+    const diagEl = document.getElementById('checklist-diagnosis');
+
+    function updateChecklist() {
+      const count = Array.from(checks).filter((c) => c.checked).length;
+      scoreEl.textContent = `已達成 ${count} / 3 項`;
+      if (count === 0) {
+        diagEl.textContent = '請勾選上方項目，檢視您的零售體驗成熟度診斷。';
+      } else if (count === 1) {
+        diagEl.textContent = '起步階段（1/3）：已具備單點體驗意識，建議進一步整合空間美學與顧問說書能力，減少對價格促銷的依賴。';
+      } else if (count === 2) {
+        diagEl.textContent = '進階階段（2/3）：已建立良好的品牌差異化基礎！補足最後一塊拼圖，即可形成難以被電商複製的沙龍級護城河。';
+      } else {
+        diagEl.textContent = '典範階段（3/3）：恭喜！您的品牌已具備如 Diptyque 般的「空間 × 敘事 × 顧問」三位一體高端體驗零售競爭力。';
+      }
+    }
+    checks.forEach((c) => c.addEventListener('change', updateChecklist));
+
+    // Accordion
+    document.querySelectorAll('.accordion-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.accordion-icon');
+        content.classList.toggle('open');
+        icon.classList.toggle('rotate-45');
+      });
+    });
+
+    // =========================================================================
+    // 9. WINDOW ONLOAD INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      initMap();
+      initThreeScene();
+    };
+  </script>
+</body>
+</html>
